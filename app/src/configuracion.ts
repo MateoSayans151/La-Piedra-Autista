@@ -6,7 +6,7 @@
  * │ La versión web no la necesita: usa la dirección en la que está abierta.                      │
  * └──────────────────────────────────────────────────────────────────────────────────────────────┘
  */
-export const DIRECCION_WEB: string = "";
+export const DIRECCION_WEB: string = "https://la-piedra-autista.vercel.app";
 
 /**
  * El proyecto de Supabase. La dirección y la llave son PÚBLICAS. No poner nunca acá la llave secreta.
