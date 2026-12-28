@@ -112,7 +112,7 @@ async function pedir(ruta: string, cuerpo: Args, token: string | null, espera = 
   let e: { error_code?: string; code?: string; hint?: string; message?: string; msg?: string } = {};
   try { e = JSON.parse(texto) ?? {}; } catch { /* el servidor no mandó JSON */ }
   if (e.error_code === "anonymous_provider_disabled") throw new ErrorNube("El DM tiene que activar «Allow anonymous sign-ins» en Supabase.");
-  if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten.");
+  if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten.", { codigo: r.status });
   throw new ErrorNube(e.message || e.msg || `El servidor respondió con un error (${r.status}).`, {
     sinSesion: e.hint === "sin_grupo" || r.status === 401, sinDnd: e.hint === "sin_sesion", sinInvitacion: e.hint === "sin_invitacion", codigo: r.status,
     esperado: e.code === "P0001" || e.hint === "sin_grupo" || e.hint === "sin_sesion"   // P0001 = "raise exception" de nuestro SQL

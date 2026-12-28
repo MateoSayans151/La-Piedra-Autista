@@ -5,7 +5,7 @@ import type { Paleta } from "./tema";
 
 const agente = navigator.userAgent;
 // El iPad se presenta como una Mac, pero ninguna Mac tiene pantalla táctil
-const esIphone = /iPhone|iPad|iPod/.test(agente) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const esIphone = /iPhone|iPad|iPod/.test(agente) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const instalada = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 
 export const enSafariDeIphone = esIphone && !instalada;

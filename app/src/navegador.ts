@@ -5,6 +5,8 @@ import type { Paleta } from "./tema";
  * que tiene que exportar lo mismo que este archivo.
  */
 
+/** iPhone o iPad, instalada o no. */
+export const esIphone = false;
 /** iPhone o iPad con la página abierta en el navegador, sin instalar. */
 export const enSafariDeIphone = false;
 /** Android con la página abierta en el navegador, sin instalar. */

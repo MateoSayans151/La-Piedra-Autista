@@ -1,9 +1,13 @@
+import { alVolver, prepararAvisos, sePuede } from "./avisosPush";
+import { actualizar, avisar, cambiar, verEstado } from "./estado";
 import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
 
+export { prepararAvisos };
+
 /**
- * Los avisos en la versión web: por ahora no hay notificaciones ni se pide permiso.
- * Con la app abierta se fija igual cada minuto si hay algo nuevo, para actualizar lo que se ve.
+ * Los avisos en la versión web. Con la app abierta se fija cada minuto si hay algo nuevo, para actualizar lo que se ve.
+ * Con la app cerrada los manda la función piedra-push de Supabase y los muestra public/avisos-sw.js, si la persona los activó (avisosPush.ts).
  */
 export async function revisarAvisos(): Promise<boolean> {
   await iniciar();
@@ -13,9 +17,57 @@ export async function revisarAvisos(): Promise<boolean> {
   return r.avisos.length > 0;
 }
 
-export async function prepararAvisos() {}
-export const atenderToques = () => () => {};
-export const abiertaPorAviso = () => false;
-export const alTocarAviso = (_hacer: () => void) => () => {};
+/* ---------- Tocar un aviso ---------- */
+
+type Destino = { donde: string; ref: string };
+
+/** Si la app se abrió desde un aviso, el destino viene en la dirección: …/#aviso=grupo.<id> */
+function leerDestino(): Destino | null {
+  const [, donde, ref] = location.hash.match(/^#aviso=(\w*)\.([\w-]*)$/) ?? [];
+  if (donde === undefined) return null;
+  history.replaceState(history.state, "", location.pathname);
+  return { donde, ref };
+}
+
+let pendiente = leerDestino();   // se guarda hasta que la app termine de abrir
+const oyentes = new Set<() => void>();
+
+function tocaron(destino: Destino) {
+  pendiente = destino;
+  oyentes.forEach(o => o());
+}
+
+function abrirPendiente() {
+  if (!pendiente) return;
+  const { donde, ref } = pendiente;
+  pendiente = null;
+  if (donde === "dnd") cambiar({ enDnd: true, pestanaDnd: 0, pila: [], version: verEstado().version + 1 });
+  else cambiar({ enDnd: false, pestana: 0, pila: donde === "grupo" && ref ? [{ tipo: "juntada", id: ref }] : [], version: verEstado().version + 1 });   // los avisos libres están en la pantalla principal
+}
+
+addEventListener("hashchange", () => { const d = leerDestino(); if (d) tocaron(d); });
+if (sePuede) {
+  navigator.serviceWorker.addEventListener("message", ({ data }: MessageEvent<{ tipo: string; titulo?: string } & Destino>) => {
+    if (data?.tipo === "abrir") tocaron({ donde: data.donde, ref: data.ref });
+    if (!perfilGuardado()) return;
+    if (data?.tipo === "llego") { actualizar(); if (data.titulo) avisar(data.titulo); }
+    if (data?.tipo === "cambio") void prepararAvisos();
+  });
+  navigator.serviceWorker.startMessages();
+}
+
+export function atenderToques(): () => void {
+  abrirPendiente();
+  document.addEventListener("visibilitychange", alVolver);
+  const dejar = alTocarAviso(abrirPendiente);
+  return () => { dejar(); document.removeEventListener("visibilitychange", alVolver); };
+}
+
+export const abiertaPorAviso = () => pendiente !== null;
+export function alTocarAviso(hacer: () => void): () => void {
+  oyentes.add(hacer);
+  return () => { oyentes.delete(hacer); };
+}
+
 export const bateriaFrenada = () => false;
 export const pedirBateria = () => {};

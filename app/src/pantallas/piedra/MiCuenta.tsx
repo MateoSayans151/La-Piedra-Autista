@@ -19,7 +19,7 @@ export function MiCuenta() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}><Inicial nombre={nombre} /><Texto letra="grande" style={{ flex: 1 }}>{nombre}</Texto></View>
       {!!sobre && <Texto>{sobre}</Texto>}
       {yo.admin && <Chico>Administrás el grupo.</Chico>}
-      <PermisoAvisos />
+      <PermisoAvisos ajustes />
       {id && <Boton texto="Cambiar mi nombre" alTocar={() => ir({ tipo: "editarIntegrante", integrante: { id, nombre, sobre } })} />}
       {yo.admin && <BotonTexto texto="Ver registro de errores" alTocar={() => ir({ tipo: "errores" })} />}
       <BotonTexto texto="Salir en este celular" color={p.mal} alTocar={() => setSalir(true)} />

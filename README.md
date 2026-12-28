@@ -6,7 +6,7 @@ App de un grupo de amigos: juntadas, casas, juegos, fútbol y una pestaña de D&
 |---|---|
 | `app/` | La app: React Native y TypeScript, con Expo. Android y web. |
 | `LaPiedra-web/` | La versión web ya compilada, lista para Vercel. Se rehace con `npm run web:compilar`. |
-| `supabase/` | La base (archivos SQL, en orden) y la función del Oráculo. |
+| `supabase/` | La base (archivos SQL, en orden) y las funciones: la del Oráculo y la que manda los avisos a la web. |
 | `android/` | La versión anterior, en Kotlin. |
 | `trailer/` | El código del trailer. |
 | `opcional-firebase/` | Avisos con Firebase. No se usa. |

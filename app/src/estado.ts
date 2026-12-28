@@ -64,6 +64,10 @@ export const salirDeDnd = () => cambiar({ pila: [], enDnd: false });
 const alPerderDnd: (() => void)[] = [];
 export const cuandoSePierdaDnd = (f: () => void) => { alPerderDnd.push(f); };
 
+/** Lo que hay que hacer al salir del grupo en este dispositivo (la versión web apaga los avisos). */
+const alCerrar: (() => void)[] = [];
+export const cuandoSeCierre = (f: () => void) => { alCerrar.push(f); };
+
 export async function guardarYo(perfil: Perfil) {
   if (!perfil.dnd) { alPerderDnd.forEach(f => f()); await olvidarDnd(); }
   await guardarPerfil(perfil);
@@ -72,7 +76,7 @@ export async function guardarYo(perfil: Perfil) {
 
 /** Cierra la sesión de este celular. */
 export async function cerrar() {
-  alPerderDnd.forEach(f => f());
+  [...alPerderDnd, ...alCerrar].forEach(f => f());
   await olvidar();
   cambiar({ ...inicial, mensaje: estado.mensaje, version: estado.version });
 }
