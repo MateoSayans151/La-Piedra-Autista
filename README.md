@@ -11,7 +11,7 @@ App de un grupo de amigos: juntadas, casas, juegos, fútbol y una pestaña de D&
 | `trailer/` | El código del trailer. |
 | `opcional-firebase/` | Avisos con Firebase. No se usa. |
 
-Desde `app/`: `npm install`, `npm run tipos`, `npm run apk`, `npm run web:compilar`.
+Desde `app/`: `npm install`, `npm run tipos`, `npm run apk`, `npm run web:compilar` y `npm run publicar -- "Qué cambió"`, que controla, sube a GitHub y espera a Vercel.
 
 Para armar el APK hacen falta `android/krabor.jks` y `android/firma.properties`. **No están en el repositorio y no hay que subirlos.**
 
