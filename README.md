@@ -15,4 +15,4 @@ Desde `app/`: `npm install`, `npm run tipos`, `npm run apk`, `npm run web:compil
 
 Para armar el APK hacen falta `android/krabor.jks` y `android/firma.properties`. **No están en el repositorio y no hay que subirlos.**
 
-En Vercel: importar el repositorio con **Root Directory** `LaPiedra-web`, **Framework Preset** `Other` y sin comando de compilación.
+En Vercel alcanza con importar el repositorio: `vercel.json` ya indica que se publica `LaPiedra-web`.

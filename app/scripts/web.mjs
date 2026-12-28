@@ -30,6 +30,9 @@ if (prueba) {
   servir();
 } else {
   controlar();
+  // Vercel publica desde la raíz del repositorio: este archivo le dice qué carpeta mostrar, con las mismas cabeceras
+  const { $schema, ...reglas } = JSON.parse(readFileSync(configuracion, "utf8"));
+  writeFileSync(join(app, "..", "vercel.json"), JSON.stringify({ $schema, framework: null, outputDirectory: "LaPiedra-web", ...reglas }, null, 2) + "\n");
   console.log(`\nListo: ${destino}`);
 }
 
