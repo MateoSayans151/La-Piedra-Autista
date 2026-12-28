@@ -4,7 +4,7 @@ import { Asistencia, Respuestas } from "../../componentes/asistencia";
 import { BotonFlotante, BotonTexto, Subtitulo, Tarjeta, Texto } from "../../componentes/basicos";
 import { Segun, useCarga } from "../../componentes/carga";
 import { Confirmar } from "../../componentes/dialogos";
-import { actualizar, avisar, ir, useEsDm } from "../../estado";
+import { actualizar, avisar, ir, useDonde, useEsDm, useMundo } from "../../estado";
 import { fechaLinda, separar } from "../../fechas";
 import { rpc } from "../../nube";
 import { listas, usePaleta } from "../../tema";
@@ -12,10 +12,12 @@ import type { Reunion } from "../../tipos";
 
 export function Reuniones() {
   const esDm = useEsDm();
-  const carga = useCarga<Reunion[]>("krabor_reuniones_lista");
+  const archivado = useMundo()?.archivado === true;
+  const propone = esDm && !archivado;
+  const carga = useCarga<Reunion[]>("krabor_reuniones_lista", useDonde());
   return (
     <View style={{ flex: 1 }}>
-      <Segun carga={carga} vacio={esDm ? "No hay reuniones. Tocá «Proponer» y a todos les llega el aviso." : "Todavía no hay reuniones propuestas."}>
+      <Segun carga={carga} vacio={archivado ? "Este mundo está archivado y no quedaron reuniones." : esDm ? "No hay reuniones. Tocá «Proponer» y a todos les llega el aviso." : "Todavía no hay reuniones propuestas."}>
         {todas => {
           const [proximas, pasadas] = separar(todas, 6);
           return (
@@ -28,7 +30,7 @@ export function Reuniones() {
           );
         }}
       </Segun>
-      {esDm && <BotonFlotante texto="Proponer" alTocar={() => ir({ tipo: "editarReunion", reunion: null })} />}
+      {propone && <BotonFlotante texto="Proponer" alTocar={() => ir({ tipo: "editarReunion", reunion: null })} />}
     </View>
   );
 }

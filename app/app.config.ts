@@ -7,7 +7,7 @@ import type { ExpoConfig } from "expo/config";
 const config: ExpoConfig = {
   name: "La Piedra",
   slug: "la-piedra",
-  version: "3.2.1",
+  version: "3.3.0",
   orientation: "portrait",
   platforms: ["android", "web"],
   web: { bundler: "metro", output: "single" },   // el resto de lo web (nombre, íconos, colores) está en public/
@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   backgroundColor: "#FFC91F",   // lo que hay detrás de todo: se ve al arrancar, antes de la animación de entrada
   android: {
     package: "com.krabor.app",
-    versionCode: 8,
+    versionCode: 9,
     allowBackup: false,
     adaptiveIcon: { foregroundImage: "./recursos/icono-frente.png", backgroundColor: "#FFC91F" },
     predictiveBackGestureEnabled: false,

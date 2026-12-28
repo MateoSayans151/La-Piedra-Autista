@@ -2,20 +2,24 @@ import { useEffect, type ReactNode } from "react";
 import { BackHandler, KeyboardAvoidingView, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotonIcono, Texto } from "./componentes/basicos";
+import { Esperando } from "./componentes/carga";
 import { Icono, type NombreIcono } from "./componentes/iconos";
 import { Mensajes } from "./componentes/Mensajes";
 import { ParaCopiar } from "./componentes/ParaCopiar";
-import { actualizar, cambiar, ir, salirDeDnd, useEsDm, useEstado, verEstado, volver, type Estado, type Pantalla } from "./estado";
+import { abrirMundo, actualizar, cambiar, ir, salirDeDnd, useEsDm, useEstado, useMundo, verEstado, volver, type Estado, type Pantalla } from "./estado";
 import { useHistorial } from "./navegador";
+import { Conectar } from "./pantallas/dnd/Conectar";
+import { EditarMundo } from "./pantallas/dnd/EditarMundo";
 import { EditarReunion } from "./pantallas/dnd/EditarReunion";
 import { Fichas, VerFicha } from "./pantallas/dnd/Fichas";
 import { Mesa } from "./pantallas/dnd/Mesa";
+import { Mundos } from "./pantallas/dnd/Mundos";
 import { Oraculo } from "./pantallas/dnd/Oraculo";
 import { Reuniones } from "./pantallas/dnd/Reuniones";
 import { SinDnd } from "./pantallas/dnd/SinDnd";
 import { VerEntrada } from "./pantallas/dnd/VerEntrada";
 import { VerGrupo } from "./pantallas/dnd/VerGrupo";
-import { Wiki } from "./pantallas/dnd/Wiki";
+import { Reglamento, Wiki } from "./pantallas/dnd/Wiki";
 import { EditarCasa } from "./pantallas/piedra/EditarCasa";
 import { EditarIntegrante } from "./pantallas/piedra/EditarIntegrante";
 import { EditarJuego } from "./pantallas/piedra/EditarJuego";
@@ -42,11 +46,16 @@ function tituloDe(p: Pantalla): string {
     case "miCuenta": return "Mi cuenta";
     case "editarMensaje": return "Avisar al grupo";
     case "errores": return "Registro de errores";
+    case "editarMundo": return p.mundo ? "Editar mundo" : "Nuevo mundo";
+    case "sumarMundo": return "Entrar a un mundo";
+    case "oraculoReglas": return "Oráculo de reglas";
+    case "reglamento": return "Reglamento";
     case "ficha": return "Ficha";
     case "entrada": return p.titulo;
     case "grupo": return p.grupo;
     case "editarReunion": return p.reunion ? "Editar reunión" : "Nueva reunión";
     case "mesa": return "Mesa";
+    case "conectar": return "Conectar con Foundry";
   }
 }
 
@@ -61,11 +70,16 @@ function contenidoDe(p: Pantalla): ReactNode {
     case "miCuenta": return <MiCuenta />;
     case "editarMensaje": return <EditarMensaje />;
     case "errores": return <Errores />;
+    case "editarMundo": return <EditarMundo mundo={p.mundo} />;
+    case "sumarMundo": return <SinDnd />;
+    case "oraculoReglas": return <Oraculo />;
+    case "reglamento": return <Reglamento />;
     case "ficha": return <VerFicha id={p.id} />;
     case "entrada": return <VerEntrada id={p.id} />;
     case "grupo": return <VerGrupo seccion={p.seccion} grupo={p.grupo} />;
     case "editarReunion": return <EditarReunion reunion={p.reunion} />;
     case "mesa": return <Mesa />;
+    case "conectar": return <Conectar />;
   }
 }
 
@@ -84,24 +98,25 @@ const pestanasDnd = (esDm: boolean): Pestana[] => [
   { nombre: "Oráculo", icono: "oraculo", contenido: () => <Oraculo /> }
 ];
 
-/** El botón atrás de Android y del navegador: cierra lo de arriba, vuelve a la primera pestaña, sale de D&D y recién ahí sale de la app. */
+/** El botón atrás de Android y del navegador: cierra lo de arriba, vuelve a la primera pestaña, a la lista de mundos, a La Piedra y recién ahí sale de la app. */
 function atras(): boolean {
-  const { dialogos, pila, enDnd, pestana, pestanaDnd } = verEstado();
+  const { dialogos, pila, enDnd, mundo, pestana, pestanaDnd } = verEstado();
   if (dialogos.length) dialogos.at(-1)!();
   else if (pila.length) volver();
-  else if (enDnd) { if (pestanaDnd !== 0) cambiar({ pestanaDnd: 0 }); else salirDeDnd(); }
+  else if (enDnd) { if (!mundo) salirDeDnd(); else if (pestanaDnd !== 0) cambiar({ pestanaDnd: 0 }); else abrirMundo(null); }
   else if (pestana !== 0) cambiar({ pestana: 0 });
   else return false;
   return true;
 }
 /** Cuántas veces se puede volver antes de salir de la app. Tiene que coincidir con lo que hace `atras`. */
-const nivelDe = ({ dialogos, pila, enDnd, pestana, pestanaDnd }: Estado) =>
-  dialogos.length + pila.length + (enDnd ? 1 + Number(pestanaDnd !== 0) : 0) + Number(pestana !== 0);
+const nivelDe = ({ dialogos, pila, enDnd, mundo, pestana, pestanaDnd }: Estado) =>
+  dialogos.length + pila.length + (enDnd ? 1 + (mundo ? 1 + Number(pestanaDnd !== 0) : 0) : 0) + Number(pestana !== 0);
 
 export function Navegacion() {
   const p = usePaleta();
   const bordes = useSafeAreaInsets();
-  const { pila, enDnd, pestana, pestanaDnd, yo } = useEstado(e => e);
+  const { pila, enDnd, mundo, pestana, pestanaDnd } = useEstado(e => e);
+  const enMundo = useMundo();
   const esDm = useEsDm();
   useEffect(() => { const s = BackHandler.addEventListener("hardwareBackPress", atras); return () => s.remove(); }, []);
   useHistorial(useEstado(nivelDe), atras);
@@ -109,15 +124,19 @@ export function Navegacion() {
   const pestanas = enDnd ? pestanasDnd(esDm) : pestanasPiedra;
   const actual = enDnd ? pestanaDnd : pestana;
   const arriba = pila.at(-1);
-  const sinDnd = enDnd && !yo?.dnd;
-  const titulo = arriba ? tituloDe(arriba) : sinDnd ? "Dungeons & Dragons" : !enDnd && actual === 0 ? "La Piedra Autista" : pestanas[actual].nombre;
+  const enLista = enDnd && !mundo;            // eligiendo mundo: ahí no hay pestañas
+  const sinPestanas = enDnd && !enMundo;      // también mientras se averigua si puedo entrar al mundo de un aviso
+  const titulo = arriba ? tituloDe(arriba) : sinPestanas ? "Mundos" : !enDnd && actual === 0 ? "La Piedra Autista" : pestanas[actual].nombre;
   const editando = arriba?.tipo.startsWith("editar");
 
   return (
     <View style={{ flex: 1, paddingLeft: bordes.left, paddingRight: bordes.right }}>
-      <View style={[e.barra, { backgroundColor: p.barra, paddingTop: bordes.top }]}>
-        {arriba ? <BotonIcono icono="atras" nombre="Volver" alTocar={volver} /> : enDnd && <BotonIcono icono="atras" nombre="Volver a La Piedra" alTocar={salirDeDnd} />}
-        <Texto letra="titulo" numberOfLines={1} style={{ flex: 1, marginHorizontal: arriba || enDnd ? 4 : 12 }}>{titulo}</Texto>
+      <View style={[e.barra, { backgroundColor: p.barra, paddingTop: bordes.top + 4 }]}>
+        {arriba ? <BotonIcono icono="atras" nombre="Volver" alTocar={volver} /> : enDnd && <BotonIcono icono="atras" nombre={enLista ? "Volver a La Piedra" : "Volver a los mundos"} alTocar={enLista ? salirDeDnd : () => abrirMundo(null)} />}
+        <View style={{ flex: 1, marginHorizontal: arriba || enDnd ? 4 : 12 }}>
+          <Texto letra="titulo" numberOfLines={1}>{titulo}</Texto>
+          {enDnd && enMundo && <Texto letra="chico" color={p.acento} numberOfLines={1}>{enMundo.nombre}</Texto>}
+        </View>
         {!editando && <BotonIcono icono="recargar" nombre="Actualizar" alTocar={actualizar} />}
         {!arriba && !enDnd && <BotonIcono icono="engranaje" nombre="Mi cuenta" alTocar={() => ir({ tipo: "miCuenta" })} />}
         {!arriba && enDnd && esDm && <BotonIcono icono="engranaje" nombre="Mesa" alTocar={() => ir({ tipo: "mesa" })} />}
@@ -125,17 +144,17 @@ export function Navegacion() {
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         {/* Lo de abajo queda montado pero oculto: así, al volver, sigue donde estaba */}
-        <View key={`${enDnd}-${actual}`} style={{ flex: 1, display: arriba ? "none" : "flex", paddingBottom: sinDnd ? bordes.bottom : 0 }}>
-          {sinDnd ? <SinDnd /> : pestanas[actual].contenido()}
+        <View key={`${enDnd}-${mundo}-${actual}`} style={{ flex: 1, display: arriba ? "none" : "flex", paddingBottom: sinPestanas ? bordes.bottom : 0 }}>
+          {enLista ? <Mundos /> : sinPestanas ? <Esperando /> : pestanas[actual].contenido()}
         </View>
         {pila.map((x, i) => (
-          <View key={`${i}-${x.tipo}`} style={{ flex: 1, display: x === arriba ? "flex" : "none", paddingBottom: bordes.bottom }}>{contenidoDe(x)}</View>
+          <View key={`${mundo}-${i}-${x.tipo}`} style={{ flex: 1, display: x === arriba ? "flex" : "none", paddingBottom: bordes.bottom }}>{contenidoDe(x)}</View>
         ))}
       </KeyboardAvoidingView>
       <Mensajes />
       <ParaCopiar />
 
-      {!arriba && !sinDnd && (
+      {!arriba && !sinPestanas && (
         <View style={[e.pestanas, { backgroundColor: p.panel, paddingBottom: bordes.bottom }]} accessibilityRole="tablist">
           {pestanas.map(({ nombre, icono }, i) => (
             <Pressable key={nombre} style={e.pestana} accessibilityRole="tab" accessibilityState={{ selected: i === actual }}
@@ -152,7 +171,7 @@ export function Navegacion() {
 }
 
 const e = StyleSheet.create({
-  barra: { flexDirection: "row", alignItems: "center", paddingHorizontal: 4, paddingBottom: 8 },
+  barra: { flexDirection: "row", alignItems: "center", paddingHorizontal: 4, paddingBottom: 4 },
   pestanas: { flexDirection: "row" },
   pestana: { flex: 1, alignItems: "center", gap: 4, paddingTop: 12, paddingBottom: 14 },
   pastilla: { width: 60, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" }

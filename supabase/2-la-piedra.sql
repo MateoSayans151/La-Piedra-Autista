@@ -2,6 +2,13 @@
 -- Correr DESPUÉS de 1-base-de-datos.sql, en Supabase → SQL Editor → Run. Se puede repetir sin perder datos.
 -- Igual que en el archivo 1: las tablas están cerradas y la app solo usa las funciones de abajo.
 
+-- Control: con 6-mundos.sql ya instalado, este archivo volvería atrás funciones que ahora separan los mundos.
+do $$ begin
+  if to_regclass('public.krabor_mundos') is not null then
+    raise exception 'No hace falta correr este archivo: la base ya está en una versión más nueva (6-mundos.sql). No se cambió nada.';
+  end if;
+end $$;
+
 create table if not exists public.piedra_integrantes (
   id uuid primary key default gen_random_uuid(),
   nombre text not null,

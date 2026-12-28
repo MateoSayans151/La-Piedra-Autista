@@ -3,7 +3,7 @@ import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import PiedraNativo from "../modules/piedra-nativo";
 import { anotarError } from "./errores";
-import { cambiar } from "./estado";
+import { abrirMundo, actualizar, cambiar } from "./estado";
 import { fechaLinda } from "./fechas";
 import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
@@ -27,7 +27,7 @@ async function revisar(): Promise<boolean> {
   for (const a of r.avisos) {
     await Notifications.scheduleNotificationAsync({
       identifier: `aviso-${a.id}`,
-      content: { title: a.titulo, body: [fechaLinda(a.fecha), a.texto].filter(Boolean).join("\n"), data: { id: a.ref, donde: a.donde } },
+      content: { title: a.titulo, body: [fechaLinda(a.fecha), a.texto].filter(Boolean).join("\n"), data: { id: a.ref, donde: a.donde, mundo: a.mundo ?? null } },
       trigger: { channelId: CANAL }
     });
   }
@@ -57,11 +57,11 @@ export async function prepararAvisos() {
 /** Abre lo que corresponde al tocar una notificación, también si la app estaba cerrada. Devuelve cómo dejar de escuchar. */
 export function atenderToques(): () => void {
   const abrir = (r: Notifications.NotificationResponse) => {
-    const { id, donde } = r.notification.request.content.data as { id?: string; donde?: string };
+    const { id, donde, mundo } = r.notification.request.content.data as { id?: string; donde?: string; mundo?: string | null };
     Notifications.clearLastNotificationResponse();
     if (!id) return;
-    if (donde === "dnd") cambiar({ enDnd: true, pestanaDnd: 0, pila: [] });
-    else cambiar({ enDnd: false, pestana: 0, pila: donde === "mensaje" ? [] : [{ tipo: "juntada", id }] });   // los avisos libres están en la pantalla principal
+    if (donde === "dnd") { abrirMundo(mundo ?? null); actualizar(); }   // se actualiza por si recién me suman a ese mundo
+    else cambiar({ enDnd: false, mundo: null, pestana: 0, pila: donde === "mensaje" ? [] : [{ tipo: "juntada", id }] });   // los avisos libres están en la pantalla principal
   };
   const ultima = Notifications.getLastNotificationResponse();
   if (ultima) abrir(ultima);

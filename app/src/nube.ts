@@ -79,7 +79,10 @@ export async function guardarUltimoAviso(id: number) { guardado.aviso = id; awai
 
 export const haySesion = () => guardado.sesion !== null;
 
+let borradas = 0;   // cuántas veces se borró: lo de D&D que se pidió antes no se vuelve a guardar, porque puede ser de un mundo que se perdió
+
 async function borrarPaginas(empiezan = "") {
+  borradas++;
   const claves = (await AsyncStorage.getAllKeys()).filter(c => c.startsWith(PAGINA + empiezan));
   if (claves.length) await AsyncStorage.multiRemove(claves);
 }
@@ -112,7 +115,7 @@ async function pedir(ruta: string, cuerpo: Args, token: string | null, espera = 
   let e: { error_code?: string; code?: string; hint?: string; message?: string; msg?: string } = {};
   try { e = JSON.parse(texto) ?? {}; } catch { /* el servidor no mandó JSON */ }
   if (e.error_code === "anonymous_provider_disabled") throw new ErrorNube("El DM tiene que activar «Allow anonymous sign-ins» en Supabase.");
-  if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten.", { codigo: r.status });
+  if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten (el último es 6-mundos.sql).", { codigo: r.status });
   throw new ErrorNube(e.message || e.msg || `El servidor respondió con un error (${r.status}).`, {
     sinSesion: e.hint === "sin_grupo" || r.status === 401, sinDnd: e.hint === "sin_sesion", sinInvitacion: e.hint === "sin_invitacion", codigo: r.status,
     esperado: e.code === "P0001" || e.hint === "sin_grupo" || e.hint === "sin_sesion"   // P0001 = "raise exception" de nuestro SQL
@@ -161,8 +164,9 @@ export async function leerPagina<T>(nombre: string, args: Args): Promise<T | nul
 
 /** Igual que `rpc`, y además guarda el resultado en el celular. */
 export async function rpcGuardando<T>(nombre: string, args: Args): Promise<T> {
+  const antes = borradas;
   const texto = await pedir(`/rest/v1/rpc/${nombre}`, args, await token());
-  await AsyncStorage.setItem(pagina(nombre, args), texto).catch(() => {});
+  if (antes === borradas || !nombre.startsWith("krabor_")) await AsyncStorage.setItem(pagina(nombre, args), texto).catch(() => {});
   return leer<T>(texto);
 }
 

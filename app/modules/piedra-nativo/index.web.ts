@@ -4,5 +4,6 @@ export default {
   leerSesionVieja: (): Record<string, string> => ({}),
   borrarSesionVieja() {},
   bateriaFrenada: () => false,
-  pedirBateria() {}
+  pedirBateria() {},
+  copiar(_texto: string) {}   // en la web lo hace navegador.web.ts
 };

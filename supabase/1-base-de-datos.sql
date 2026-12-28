@@ -5,6 +5,13 @@
 -- Seguridad: las tablas quedan cerradas (RLS activado, sin políticas). La app solo puede usar
 -- las funciones de abajo, y cada una controla quién pregunta antes de devolver algo.
 
+-- Control: con 6-mundos.sql ya instalado, este archivo volvería atrás funciones que ahora separan los mundos.
+do $$ begin
+  if to_regclass('public.krabor_mundos') is not null then
+    raise exception 'No hace falta correr este archivo: la base ya está en una versión más nueva (6-mundos.sql). No se cambió nada.';
+  end if;
+end $$;
+
 create table if not exists public.krabor_ajustes (
   id int primary key default 1 check (id = 1),
   clave text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),

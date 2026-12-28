@@ -5,6 +5,13 @@
 -- Cómo anda: al anotarse un aviso, la base lo pone en la cola de cada dispositivo suscripto y le toca el timbre a la función,
 -- que lo cifra y lo manda. Las claves las genera la función sola, la primera vez. Android sigue igual: no usa nada de esto.
 
+-- Control: con 6-mundos.sql ya instalado, este archivo volvería atrás funciones que ahora separan los mundos.
+do $$ begin
+  if to_regclass('public.krabor_mundos') is not null then
+    raise exception 'No hace falta correr este archivo: la base ya está en una versión más nueva (6-mundos.sql). No se cambió nada. Si querías cambiar la dirección de la función, corré:  update public.piedra_push_config set direccion = ''https://…'' where id = 1;';
+  end if;
+end $$;
+
 create extension if not exists pg_net with schema extensions;   -- con esto la base puede llamar a la función
 
 create table if not exists public.piedra_push_config (   -- una sola fila. Nadie la puede leer desde la app: tiene los secretos
@@ -42,7 +49,7 @@ end $$;
 
 -- ┌─────────────────────────────────────────────────────────────────────────────────────────────┐
 -- │ LA DIRECCIÓN DE LA FUNCIÓN. Es el único lugar donde se escribe: si cambia, corregirla acá y │
--- │ volver a correr el archivo.                                                                 │
+-- │ en la base: update public.piedra_push_config set direccion = 'https://…' where id = 1;       │
 -- └─────────────────────────────────────────────────────────────────────────────────────────────┘
 insert into public.piedra_push_config (id, direccion, secreto)
   values (1, 'https://wncxcrzgjcevxtqcijev.supabase.co/functions/v1/piedra-push', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))

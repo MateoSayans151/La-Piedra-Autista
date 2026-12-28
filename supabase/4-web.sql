@@ -2,6 +2,13 @@
 -- Correr DESPUÉS de 3-novedades.sql, en Supabase → SQL Editor → Run. Se puede repetir sin perder datos: no cambia el enlace.
 -- A quienes ya están en el grupo no les cambia nada. Los códigos de D&D y los de cambio de celular siguen igual.
 
+-- Control: con 6-mundos.sql ya instalado, este archivo volvería atrás funciones que ahora separan los mundos.
+do $$ begin
+  if to_regclass('public.krabor_mundos') is not null then
+    raise exception 'No hace falta correr este archivo: la base ya está en una versión más nueva (6-mundos.sql). No se cambió nada.';
+  end if;
+end $$;
+
 create table if not exists public.piedra_invitaciones (   -- una sola fila: la invitación del grupo
   id int primary key default 1 check (id = 1),
   codigo text not null,                -- 32 letras y números al azar: no se puede adivinar probando

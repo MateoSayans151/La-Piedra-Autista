@@ -2,16 +2,20 @@ package com.krabor.nativo
 
 import android.annotation.SuppressLint
 import android.app.job.JobScheduler
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.Settings
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-/** Lo poco que React Native no trae: la sesión de la versión anterior (en Kotlin) y el permiso de batería. */
+/** Lo poco que React Native no trae: la sesión de la versión anterior (en Kotlin), el permiso de batería y copiar un texto. */
 class PiedraNativoModule : Module() {
     private val c: Context get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
     private val viejas get() = c.getSharedPreferences("krabor", Context.MODE_PRIVATE)
@@ -38,6 +42,13 @@ class PiedraNativoModule : Module() {
         Function("bateriaFrenada") { !c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName) }
 
         Function("pedirBateria") { pedirBateria() }
+
+        /** Marcado como privado: Android no muestra en pantalla lo que se copió. */
+        Function("copiar") { texto: String ->
+            val datos = ClipData.newPlainText("La Piedra", texto)
+            datos.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+            c.getSystemService(ClipboardManager::class.java).setPrimaryClip(datos)
+        }
     }
 
     @SuppressLint("BatteryLife")

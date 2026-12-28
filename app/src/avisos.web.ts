@@ -1,5 +1,5 @@
 import { alVolver, prepararAvisos, sePuede } from "./avisosPush";
-import { actualizar, avisar, cambiar, verEstado } from "./estado";
+import { abrirMundo, actualizar, avisar, cambiar, verEstado } from "./estado";
 import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
 
@@ -19,14 +19,14 @@ export async function revisarAvisos(): Promise<boolean> {
 
 /* ---------- Tocar un aviso ---------- */
 
-type Destino = { donde: string; ref: string };
+type Destino = { donde: string; ref: string; mundo?: string };
 
-/** Si la app se abrió desde un aviso, el destino viene en la dirección: …/#aviso=grupo.<id> */
+/** Si la app se abrió desde un aviso, el destino viene en la dirección: …/#aviso=grupo.<id> o …/#aviso=dnd.<id>.<mundo> */
 function leerDestino(): Destino | null {
-  const [, donde, ref] = location.hash.match(/^#aviso=(\w*)\.([\w-]*)$/) ?? [];
+  const [, donde, ref, mundo] = location.hash.match(/^#aviso=(\w*)\.([\w-]*)(?:\.([\w-]*))?$/) ?? [];
   if (donde === undefined) return null;
   history.replaceState(history.state, "", location.pathname);
-  return { donde, ref };
+  return { donde, ref, mundo };
 }
 
 let pendiente = leerDestino();   // se guarda hasta que la app termine de abrir
@@ -39,16 +39,16 @@ function tocaron(destino: Destino) {
 
 function abrirPendiente() {
   if (!pendiente) return;
-  const { donde, ref } = pendiente;
+  const { donde, ref, mundo } = pendiente;
   pendiente = null;
-  if (donde === "dnd") cambiar({ enDnd: true, pestanaDnd: 0, pila: [], version: verEstado().version + 1 });
-  else cambiar({ enDnd: false, pestana: 0, pila: donde === "grupo" && ref ? [{ tipo: "juntada", id: ref }] : [], version: verEstado().version + 1 });   // los avisos libres están en la pantalla principal
+  if (donde === "dnd") { abrirMundo(mundo || null); actualizar(); }   // se actualiza por si recién me suman a ese mundo
+  else cambiar({ enDnd: false, mundo: null, pestana: 0, pila: donde === "grupo" && ref ? [{ tipo: "juntada", id: ref }] : [], version: verEstado().version + 1 });   // los avisos libres están en la pantalla principal
 }
 
 addEventListener("hashchange", () => { const d = leerDestino(); if (d) tocaron(d); });
 if (sePuede) {
   navigator.serviceWorker.addEventListener("message", ({ data }: MessageEvent<{ tipo: string; titulo?: string } & Destino>) => {
-    if (data?.tipo === "abrir") tocaron({ donde: data.donde, ref: data.ref });
+    if (data?.tipo === "abrir") tocaron({ donde: data.donde, ref: data.ref, mundo: data.mundo });
     if (!perfilGuardado()) return;
     if (data?.tipo === "llego") { actualizar(); if (data.titulo) avisar(data.titulo); }
     if (data?.tipo === "cambio") void prepararAvisos();

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { anotarError } from "../errores";
 import { fallo, useEstado } from "../estado";
-import { ErrorNube, SinConexion, leerPagina, rpcGuardando } from "../nube";
+import { ErrorNube, SinConexion, leerPagina, rpc, rpcGuardando } from "../nube";
 import { usePaleta } from "../tema";
 import { Chico, Vacio } from "./basicos";
 
@@ -10,8 +10,8 @@ export type Carga<T> = { valor: T | null; cargando: boolean; error: string | nul
 
 const ESPERANDO = { valor: null, cargando: true, error: null };
 
-/** Pide datos a la base. Muestra primero lo guardado en el celular y después lo actualiza. */
-export function useCarga<T>(nombre: string, args: Record<string, unknown> = {}): Carga<T> {
+/** Pide datos a la base. Muestra primero lo guardado en el celular y después lo actualiza. Con `guardar` en false no deja nada en el celular. */
+export function useCarga<T>(nombre: string, args: Record<string, unknown> = {}, guardar = true): Carga<T> {
   const version = useEstado(e => e.version);
   const clave = nombre + JSON.stringify(args);
   const [r, setR] = useState<Carga<T> & { clave: string }>({ ...ESPERANDO, clave });
@@ -23,11 +23,11 @@ export function useCarga<T>(nombre: string, args: Record<string, unknown> = {}):
     let sigue = true;
     const poner = (c: Carga<T>) => { if (sigue) setR({ ...c, clave }); };
     (async () => {
-      if (ultimo.current.valor === null) {
+      if (guardar && ultimo.current.valor === null) {
         const viejo = await leerPagina<T>(nombre, args);
         if (viejo !== null) poner({ valor: viejo, cargando: true, error: null });
       }
-      try { poner({ valor: await rpcGuardando<T>(nombre, args), cargando: false, error: null }); }
+      try { poner({ valor: await (guardar ? rpcGuardando<T> : rpc<T>)(nombre, args), cargando: false, error: null }); }
       catch (e) {
         if (!sigue) return;
         if (e instanceof ErrorNube && (e.sinSesion || e.sinDnd)) await fallo(nombre, e); else anotarError(nombre, e);

@@ -1,12 +1,12 @@
 # La Piedra Autista
 
-App de un grupo de amigos: juntadas, casas, juegos, fútbol y una pestaña de D&D conectada con Foundry VTT.
+App de un grupo de amigos: juntadas, casas, juegos, fútbol y una pestaña de D&D con varios mundos, que se pueden conectar con Foundry VTT.
 
 | Carpeta | Qué hay |
 |---|---|
 | `app/` | La app: React Native y TypeScript, con Expo. Android y web. |
 | `LaPiedra-web/` | La versión web ya compilada, lista para Vercel. Se rehace con `npm run web:compilar`. |
-| `supabase/` | La base (archivos SQL, en orden) y las funciones: la del Oráculo y la que manda los avisos a la web. |
+| `supabase/` | La base (archivos SQL del 1 al 6, en orden; con el 6 instalado, los anteriores ya no hacen falta) y las funciones: la del Oráculo y la que manda los avisos a la web. |
 | `android/` | La versión anterior, en Kotlin. |
 | `trailer/` | El código del trailer. |
 | `opcional-firebase/` | Avisos con Firebase. No se usa. |

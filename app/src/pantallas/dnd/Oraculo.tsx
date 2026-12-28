@@ -7,12 +7,14 @@ import { ir, useEstado } from "../../estado";
 import { letras, usePaleta } from "../../tema";
 import type { Consulta } from "../../tipos";
 
+/** Adentro de un mundo responde sobre ese mundo. Desde la lista de mundos, solo sobre reglas. */
 export function Oraculo() {
   const p = usePaleta();
   const lista = useRef<ScrollViewInstance>(null);
-  const { mensajes, pendiente, error, borrador } = useCharla();
+  const mundo = useEstado(e => e.mundo);
+  const { mensajes, pendiente, error, borrador } = useCharla(mundo);
   const version = useEstado(e => e.version);
-  useEffect(() => { void cargarCharla(); }, [version]);
+  useEffect(() => { void cargarCharla(mundo); }, [version, mundo]);
 
   // Al llegar algo nuevo, deja a la vista el comienzo de la última pregunta
   const ultima = useRef(0);
@@ -22,7 +24,9 @@ export function Oraculo() {
   const vacia = !mensajes.length && pendiente === null && error === null;
   return (
     <View style={{ flex: 1 }}>
-      {vacia ? <Vacio texto={"Preguntale lo que quieras sobre la campaña, tu ficha o las reglas.\n\nPor ejemplo: «¿Qué hace Bola de fuego?»"} /> : (
+      {vacia ? <Vacio texto={mundo
+        ? "Preguntale lo que quieras sobre la campaña, tu ficha o las reglas.\n\nPor ejemplo: «¿Qué hace Bola de fuego?»"
+        : "Preguntale sobre las reglas, juegues el mundo que juegues.\n\nNo conoce la historia ni los personajes: para eso, entrá al mundo y usá el Oráculo de ahí."} /> : (
         <ScrollView ref={lista} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8, gap: 12 }}>
           {mensajes.map((m, i) => (
             <View key={m.id} style={{ gap: 12 }} onLayout={i === mensajes.length - 1 ? x => { if (pendiente === null) { ultima.current = x.nativeEvent.layout.y; ver(); } } : undefined}>
@@ -47,9 +51,9 @@ export function Oraculo() {
         </ScrollView>
       )}
       <View style={[e.abajo, { backgroundColor: p.panel }]}>
-        <TextInput value={borrador} onChangeText={escribirBorrador} placeholder="Tu pregunta" placeholderTextColor={p.gris} accessibilityLabel="Tu pregunta" multiline rows={Platform.OS === "web" ? 1 : undefined} submitBehavior="submit" returnKeyType="send"
-          onSubmitEditing={() => void preguntar()} selectionColor={p.acento} cursorColor={p.acento} style={[letras.normal, e.campo, { color: p.texto, backgroundColor: p.panelAlto }]} />
-        <BotonIcono icono="enviar" nombre="Preguntar" color={borrador.trim() ? p.acento : p.gris} apagado={!borrador.trim() || pendiente !== null} alTocar={() => void preguntar()} />
+        <TextInput value={borrador} onChangeText={t => escribirBorrador(mundo, t)} placeholder="Tu pregunta" placeholderTextColor={p.gris} accessibilityLabel="Tu pregunta" multiline rows={Platform.OS === "web" ? 1 : undefined} submitBehavior="submit" returnKeyType="send"
+          onSubmitEditing={() => void preguntar(mundo)} selectionColor={p.acento} cursorColor={p.acento} style={[letras.normal, e.campo, { color: p.texto, backgroundColor: p.panelAlto }]} />
+        <BotonIcono icono="enviar" nombre="Preguntar" color={borrador.trim() ? p.acento : p.gris} apagado={!borrador.trim() || pendiente !== null} alTocar={() => void preguntar(mundo)} />
       </View>
     </View>
   );

@@ -28,7 +28,7 @@ async function mostrar(datos) {
     await registration.showNotification(a.titulo || "La Piedra", {
       body: [fechaLinda(a.fecha), a.titulo ? a.texto : "Hay novedades en el grupo."].filter(Boolean).join("\n"),
       tag: a.id ? `aviso-${a.id}` : "novedades",   // si el mismo llega dos veces, queda uno solo
-      icon: "/iconos/192.png", lang: "es", data: { donde: a.donde, ref: a.ref }
+      icon: "/iconos/192.png", lang: "es", data: { donde: a.donde, ref: a.ref, mundo: a.mundo }
     });
   }
   for (const v of abiertas) v.postMessage({ tipo: "llego", titulo: adentro ? a.titulo : "" });
@@ -36,13 +36,13 @@ async function mostrar(datos) {
 
 addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(abrir(e.notification.data ?? {})); });
 
-async function abrir({ donde = "", ref = "" }) {
+async function abrir({ donde = "", ref = "", mundo = "" }) {
   const abiertas = await ventanas();
   const una = abiertas.find(v => v.visibilityState === "visible") ?? abiertas[0];
   if (una) {
-    try { await una.focus(); una.postMessage({ tipo: "abrir", donde, ref }); return; } catch { /* se cerró justo: se abre de nuevo */ }
+    try { await una.focus(); una.postMessage({ tipo: "abrir", donde, ref, mundo }); return; } catch { /* se cerró justo: se abre de nuevo */ }
   }
-  await clients.openWindow(`/#aviso=${donde}.${ref}`);
+  await clients.openWindow(`/#aviso=${donde}.${ref}${mundo ? `.${mundo}` : ""}`);
 }
 
 // El navegador cambió la dirección de este dispositivo. La sesión la tiene la app: si está abierta la guarda ahora, y si no, al abrirse

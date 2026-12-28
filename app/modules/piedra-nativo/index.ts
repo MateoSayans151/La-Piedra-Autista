@@ -6,6 +6,7 @@ type PiedraNativo = {
   borrarSesionVieja(): void;
   bateriaFrenada(): boolean;
   pedirBateria(): void;
+  copiar(texto: string): void;
 };
 
 export default requireNativeModule<PiedraNativo>("PiedraNativo");

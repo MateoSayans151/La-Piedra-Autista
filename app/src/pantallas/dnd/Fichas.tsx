@@ -3,7 +3,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { Chico, Subtitulo, Tarjeta, Texto, Vacio } from "../../componentes/basicos";
 import { Segun, useCarga } from "../../componentes/carga";
 import { TextoRico } from "../../componentes/TextoRico";
-import { ir, useEsDm } from "../../estado";
+import { ir, useDonde, useEsDm, useMundo } from "../../estado";
 import { fechaLinda } from "../../fechas";
 import { listas, usePaleta } from "../../tema";
 import type { CosaFicha, DatosFicha, Ficha } from "../../tipos";
@@ -12,19 +12,27 @@ const signo = (n: number) => n >= 0 ? `+${n}` : `${n}`;
 const oRaya = (n: number | null, conSigno = false) => n === null ? "–" : conSigno ? signo(n) : `${n}`;
 const juntar = (...partes: string[]) => partes.filter(Boolean).join(" · ");
 
+/** Para las pantallas que se llenan desde Foundry, cuando el mundo todavía no está conectado. */
+export const SIN_FOUNDRY = (esDm: boolean, que: string) => esDm
+  ? `Este mundo no está conectado con Foundry, así que ${que} no aparecen acá.\n\nPara conectarlo, tocá el engranaje y después «Conectar con Foundry».`
+  : `Acá van a aparecer ${que} cuando el DM conecte este mundo con Foundry.`;
+
 /** El DM ve todas las fichas; un jugador ve directamente la suya. */
 export function Fichas() {
   const p = usePaleta();
   const esDm = useEsDm();
-  const carga = useCarga<Ficha[]>("krabor_fichas_lista");
+  const conectado = useMundo()?.conectado === true;
+  const carga = useCarga<Ficha[]>("krabor_fichas_lista", useDonde());
   return (
-    <Segun carga={carga} vacio={esDm ? "Todavía no hay personajes de jugadores en Foundry." : "Todavía no tenés un personaje. Crealo en Foundry y aparece acá."}>
+    <Segun carga={carga} vacio={!conectado ? SIN_FOUNDRY(esDm, "los personajes") : esDm ? "Todavía no hay personajes de jugadores en Foundry." : "Todavía no tenés un personaje. Crealo en Foundry y aparece acá."}>
       {fichas => !esDm && fichas.length === 1 ? <Detalle ficha={fichas[0]} /> : (
         <FlatList contentContainerStyle={listas.contenido} data={fichas} keyExtractor={f => f.id} renderItem={({ item: f }) => (
           <Tarjeta alTocar={() => ir({ tipo: "ficha", id: f.id })}>
             <Texto letra="titulo">{f.nombre}</Texto>
-            <Chico>{juntar(f.datos.especie, f.datos.clase) || "Sin clase todavía"}</Chico>
-            <Vida datos={f.datos} />
+            {f.datos.basica ? <Chico>{f.datos.sistema}</Chico> : <>
+              <Chico>{juntar(f.datos.especie, f.datos.clase) || "Sin clase todavía"}</Chico>
+              <Vida datos={f.datos} />
+            </>}
             {esDm && <Chico color={p.talvez}>{f.jugadores?.length ? `Juega: ${f.jugadores.join(", ")}` : "Sin jugador asignado"}</Chico>}
           </Tarjeta>
         )} />
@@ -34,7 +42,7 @@ export function Fichas() {
 }
 
 export function VerFicha({ id }: { id: string }) {
-  const carga = useCarga<Ficha[]>("krabor_fichas_lista");
+  const carga = useCarga<Ficha[]>("krabor_fichas_lista", useDonde());
   return (
     <Segun carga={carga} vacio="Esa ficha ya no existe.">
       {fichas => { const f = fichas.find(x => x.id === id); return f ? <Detalle ficha={f} /> : <Vacio texto="Esa ficha ya no existe." />; }}
@@ -59,6 +67,7 @@ const MONEDAS: [string, string][] = [["pp", "platino"], ["gp", "oro"], ["ep", "e
 function Detalle({ ficha: f }: { ficha: Ficha }) {
   const p = usePaleta();
   const d = f.datos;
+  if (d.basica) return <Basica ficha={f} />;
   const monedas = MONEDAS.filter(([k]) => d.monedas?.[k]).map(([k, n]) => `${d.monedas?.[k]} ${n}`).join(" · ");
   return (
     <ScrollView contentContainerStyle={listas.contenido}>
@@ -105,6 +114,18 @@ function Detalle({ ficha: f }: { ficha: Ficha }) {
       <Cosas titulo="Rasgos y dotes" cosas={d.rasgos} />
       {!!d.historia && <View><Subtitulo>Historia</Subtitulo><TextoRico texto={d.historia} /></View>}
       <Chico>{`Subida desde Foundry: ${fechaLinda(f.actualizado)}`}</Chico>
+    </ScrollView>
+  );
+}
+
+/** La ficha de un sistema del que el módulo de Foundry solo sabe leer el nombre y las notas. */
+function Basica({ ficha: { nombre, datos, actualizado } }: { ficha: Ficha }) {
+  return (
+    <ScrollView contentContainerStyle={listas.contenido}>
+      <View><Texto letra="enorme">{nombre}</Texto><Texto color={usePaleta().gris}>{datos.sistema}</Texto></View>
+      <View><Subtitulo>Notas</Subtitulo>{datos.historia ? <TextoRico texto={datos.historia} /> : <Chico>Este personaje no tiene notas en Foundry.</Chico>}</View>
+      <Chico>Las características y los objetos de este sistema se ven en Foundry: la app todavía no sabe leerlos.</Chico>
+      <Chico>{`Subida desde Foundry: ${fechaLinda(actualizado)}`}</Chico>
     </ScrollView>
   );
 }

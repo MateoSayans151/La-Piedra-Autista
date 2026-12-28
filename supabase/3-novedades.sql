@@ -1,6 +1,13 @@
 -- La Piedra Autista, versión 3: juegos con foto, partidos de fútbol, avisos libres y registro de errores.
 -- Correr DESPUÉS de 2-la-piedra.sql, en Supabase → SQL Editor → Run. Se puede repetir sin perder datos.
 
+-- Control: con 6-mundos.sql ya instalado, este archivo volvería atrás funciones que ahora separan los mundos.
+do $$ begin
+  if to_regclass('public.krabor_mundos') is not null then
+    raise exception 'No hace falta correr este archivo: la base ya está en una versión más nueva (6-mundos.sql). No se cambió nada.';
+  end if;
+end $$;
+
 -- La Piedra Autista: juegos con foto y descripción, y juntadas de juegos de mesa o de fútbol.
 -- Correr DESPUÉS de 2-la-piedra.sql. Se puede repetir sin perder datos.
 -- No reemplaza ninguna función del archivo 2: usa nombres nuevos, así volver a correr ese archivo no deshace nada de este.

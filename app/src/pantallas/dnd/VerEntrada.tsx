@@ -2,11 +2,12 @@ import { ScrollView } from "react-native";
 import { Chico, Texto } from "../../componentes/basicos";
 import { Segun, useCarga } from "../../componentes/carga";
 import { TextoRico } from "../../componentes/TextoRico";
+import { useDonde } from "../../estado";
 import type { PaginaWiki } from "../../tipos";
 
 /** Una página de la wiki. */
 export function VerEntrada({ id }: { id: string }) {
-  const carga = useCarga<PaginaWiki | null>("krabor_wiki_leer", { p_id: id });
+  const carga = useCarga<PaginaWiki | null>("krabor_wiki_leer", { p_id: id, ...useDonde() });
   return (
     <Segun carga={carga} vacio="Esta página ya no existe.">
       {v => v && (
