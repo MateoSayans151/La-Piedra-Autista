@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
+    <title>La Piedra</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#FFC91F" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" href="/iconos/192.png" />
+    <!-- Para el ícono en la pantalla de inicio del iPhone -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/iconos/iphone-180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="La Piedra" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style>
+      /* Los colores los cambia la app según la sección (useMarco, en navegador.web.ts) */
+      :root { --fondo: #FFC91F; --costados: #FFC91F; -webkit-text-size-adjust: 100%; }
+      html, body { height: 100%; margin: 0; background: var(--fondo); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; }
+      @media (min-width: 521px) { html, body { background: var(--costados); } }
+      input, textarea { outline: none; }   /* el borde ya marca dónde se está escribiendo */
+      textarea { field-sizing: content; }   /* crece con el texto, en los navegadores que saben hacerlo */
+      label:focus-within { outline: 2px solid; outline-offset: -2px; }
+      /* En la compu, el calendario se abre tocando cualquier parte del botón y no solo el dibujito */
+      .selector::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <noscript>Para usar La Piedra hay que activar JavaScript.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

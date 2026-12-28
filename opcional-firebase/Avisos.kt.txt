@@ -1,0 +1,82 @@
+package com.krabor.app
+
+import android.Manifest
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+val enSegundoPlano = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+val ES: Locale = Locale.forLanguageTag("es-AR")
+
+fun fechaLinda(iso: String): String = runCatching {
+    OffsetDateTime.parse(iso.replace(' ', 'T')).atZoneSameInstant(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM, HH:mm", ES)).replaceFirstChar { it.uppercase() }
+}.getOrDefault("")
+
+class KraborApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Nube.iniciar(this)
+        getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel("reuniones", "Juntadas y reuniones", NotificationManager.IMPORTANCE_HIGH))
+        Avisos.preparar(this)
+    }
+}
+
+/** Notificaciones. Los datos de Firebase llegan con el perfil, así no hay que recompilar la app. */
+object Avisos {
+    fun preparar(c: Context): Boolean {
+        val f = (Nube.perfil?.optJSONObject("firebase") ?: Nube.perfil?.optJSONObject("dnd")?.optJSONObject("firebase")) ?: return false
+        if (FirebaseApp.getApps(c).isEmpty()) {
+            FirebaseApp.initializeApp(c, FirebaseOptions.Builder().setProjectId(f.texto("proyecto")).setApplicationId(f.texto("app"))
+                .setGcmSenderId(f.texto("remitente")).setApiKey(f.texto("llave")).build())
+        }
+        return true
+    }
+
+    fun registrar(c: Context) {
+        if (!runCatching { preparar(c) }.getOrDefault(false)) return
+        runCatching { FirebaseMessaging.getInstance().token.addOnSuccessListener { guardar(it) } }
+    }
+
+    fun guardar(token: String) { enSegundoPlano.launch { runCatching { Nube.rpc("piedra_dispositivo", "p_token" to token) } } }
+
+    fun mostrar(c: Context, titulo: String, texto: String, id: String, donde: String) {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val abrir = PendingIntent.getActivity(c, id.hashCode(), Intent(c, MainActivity::class.java).putExtra("id", id).putExtra("donde", donde),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        c.getSystemService(NotificationManager::class.java).notify(titulo.hashCode() xor id.hashCode(),
+            Notification.Builder(c, "reuniones").setSmallIcon(R.drawable.ic_dado).setColor(0xFF7A5700.toInt()).setContentTitle(titulo)
+                .setContentText(texto).setStyle(Notification.BigTextStyle().bigText(texto)).setContentIntent(abrir).setAutoCancel(true).build())
+    }
+}
+
+class ServicioAvisos : FirebaseMessagingService() {
+    override fun onNewToken(token: String) = Avisos.guardar(token)
+    override fun onMessageReceived(m: RemoteMessage) {
+        if (Nube.perfil == null) return
+        val d = m.data
+        val fecha = fechaLinda(d["fecha"].orEmpty())
+        Avisos.mostrar(this, d["titulo"] ?: return, listOf(fecha, d["texto"].orEmpty()).filter { it.isNotBlank() }.joinToString("\n"), d["id"].orEmpty(), d["donde"].orEmpty())
+        Estado.version++
+    }
+}

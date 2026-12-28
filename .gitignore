@@ -1,0 +1,22 @@
+# SECRETOS: la firma de la app. No subirlos nunca.
+*.jks
+*.keystore
+*.p12
+*.pem
+firma.properties
+local.properties
+google-services.json
+.env*
+
+# Lo que se genera o se descarga solo
+node_modules/
+build/
+.gradle/
+.kotlin/
+.cxx/
+.expo/
+.vercel/
+/app/android/
+/app/compilado/
+*.apk
+*.mp4
