@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { APP } from "@app/datos";
 import { anotarError } from "./errores";
 import { ErrorNube, SinConexion, guardarPerfil, olvidar, olvidarDnd, perfilGuardado } from "./nube";
 import type { Casa, Integrante, Juego, Juntada, MiMundo, Mundo, Perfil, Reunion, SeccionWiki } from "./tipos";
 
-/** Pantallas que se abren encima de las pestañas. El título y el contenido de cada una están en navegacion.tsx. */
+/** Pantallas que se abren encima de las pestañas. El título y el contenido de cada una están en el Navegacion.tsx de su app. */
 export type Pantalla =
   // La Piedra
   | { tipo: "juntada"; id: string }
@@ -12,15 +13,17 @@ export type Pantalla =
   | { tipo: "editarJuego"; juego: Juego | null }
   | { tipo: "integrante"; id: string }
   | { tipo: "editarIntegrante"; integrante: Pick<Integrante, "id" | "nombre" | "sobre"> }
-  | { tipo: "miCuenta" }
   | { tipo: "editarMensaje" }                 // escribirle un aviso al grupo
+  // Las dos apps
+  | { tipo: "miCuenta" }
   | { tipo: "errores" }
-  // Dungeons & Dragons: para cualquier mundo
+  // Dragones: para cualquier mundo
   | { tipo: "editarMundo"; mundo: Mundo | null }
   | { tipo: "sumarMundo" }                    // entrar a otro mundo con un código
   | { tipo: "oraculoReglas" }
   | { tipo: "reglamento" }
-  // Dungeons & Dragons: adentro de un mundo
+  | { tipo: "miNombre"; mundo: MiMundo }
+  // Dragones: adentro de un mundo
   | { tipo: "ficha"; id: string }
   | { tipo: "entrada"; id: string; titulo: string }
   | { tipo: "grupo"; seccion: SeccionWiki; grupo: string }
@@ -30,11 +33,9 @@ export type Pantalla =
 
 /** Estado de la app mientras está abierta. */
 const inicial = {
-  yo: null as Perfil | null,              // quién soy en el grupo (null = todavía no entró)
-  enDnd: false,                           // false = La Piedra, true = Dungeons & Dragons
-  pestana: 0,                             // pestaña de La Piedra
-  mundo: null as string | null,           // en qué mundo de D&D estoy (null = la lista de mundos)
-  pestanaDnd: 0,                          // pestaña de ese mundo
+  yo: null as Perfil | null,              // quién soy (null = todavía no entró)
+  pestana: 0,                             // pestaña de La Piedra o, en Dragones, la del mundo abierto
+  mundo: null as string | null,           // Dragones: en qué mundo estoy (null = la lista de mundos)
   pila: [] as Pantalla[],                 // pantallas abiertas, la última es la que se ve
   version: 0,                             // sube para volver a pedir los datos
   seccionWiki: "partidas" as SeccionWiki,
@@ -66,15 +67,17 @@ export const useDonde = () => dondeEs(useEstado(e => e.mundo));
 export const dondeEs = (mundo: string | null) => mundo ? { p_mundo: mundo } : { p_general: true };
 export const useEsAdmin = () => useEstado(e => e.yo?.admin === true);
 
+/** Qué pestaña de La Piedra es el Arcade: ahí llevan sus avisos. */
+export const PESTANA_ARCADE = 3;
+
 /* ---------- Acciones ---------- */
 
 export const ir = (p: Pantalla) => cambiar({ pila: [...estado.pila, p] });
 export const volver = () => cambiar({ pila: estado.pila.slice(0, -1) });
 export const actualizar = () => cambiar({ version: estado.version + 1 });
 export const avisar = (texto: string) => cambiar({ mensaje: { texto, numero: (estado.mensaje?.numero ?? 0) + 1 } });
-export const salirDeDnd = () => cambiar({ pila: [], enDnd: false, mundo: null, pestanaDnd: 0 });
 /** Entra a un mundo por la primera pestaña. Con null vuelve a la lista. */
-export const abrirMundo = (mundo: string | null) => cambiar({ enDnd: true, mundo, pestanaDnd: 0, pila: [], seccionWiki: "partidas" });
+export const abrirMundo = (mundo: string | null) => cambiar({ mundo, pestana: 0, pila: [], seccionWiki: "partidas" });
 
 /** Otras partes de la app (como la charla del Oráculo) se anotan acá para borrar lo suyo al perder el acceso a unos mundos (null = a todos). */
 const alPerderMundos: ((mundos: string[] | null) => void)[] = [];
@@ -86,18 +89,25 @@ async function perderMundos(mundos: string[] | null) {
   await olvidarDnd();
 }
 
-/** Lo que hay que hacer al salir del grupo en este dispositivo (la versión web apaga los avisos). */
+/** Lo que hay que hacer al salir en este dispositivo (la versión web apaga los avisos). */
 const alCerrar: (() => void)[] = [];
 export const cuandoSeCierre = (f: () => void) => { alCerrar.push(f); };
 
 export async function guardarYo(perfil: Perfil) {
+  if (!APP.conMundos) {
+    const guardado = perfilGuardado();
+    if (guardado?.dnd || guardado?.mundos) await olvidarDnd();   // venía de una versión con D&D: lo que quedó en el celular ya no se usa
+    const { dnd: _, mundos: __, ...yo } = perfil;
+    await guardarPerfil(yo);
+    return cambiar({ yo });
+  }
   // Si en algún mundo ya no soy quien era (me sacaron, dejé de ser DM…), lo guardado puede tener cosas que ya no puedo ver
   const antes = perfilGuardado()?.mundos, ahora = perfil.mundos ?? [];
   const perdidos = antes?.filter(m => !ahora.some(n => n.id === m.id && n.miembro === m.miembro && n.es_dm === m.es_dm)).map(m => m.id);
   if (!perdidos || (perdidos.length && !ahora.length)) await perderMundos(null); else if (perdidos.length) await perderMundos(perdidos);
   await guardarPerfil(perfil);
   const afuera = estado.mundo !== null && !ahora.some(m => m.id === estado.mundo);
-  cambiar({ yo: perfil, ...(afuera ? { mundo: null, pestanaDnd: 0, pila: estado.enDnd ? [] : estado.pila } : {}) });
+  cambiar({ yo: perfil, ...(afuera ? { mundo: null, pestana: 0, pila: [] } : {}) });
   if (afuera) avisar("Ya no participás en ese mundo.");
 }
 
@@ -116,7 +126,7 @@ export async function fallo(origen: string, e: unknown) {
   if (e instanceof ErrorNube && e.sinDnd) {
     const { mundo } = estado;
     await perderMundos(mundo ? [mundo] : null);
-    if (mundo) abrirMundo(null); else salirDeDnd();
+    abrirMundo(null);
     actualizar();
   }
   avisar(e instanceof ErrorNube || e instanceof SinConexion ? e.message : "Algo salió mal. Probá de nuevo.");

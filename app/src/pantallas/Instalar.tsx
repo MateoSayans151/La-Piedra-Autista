@@ -1,3 +1,4 @@
+import { APP } from "@app/datos";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -8,8 +9,8 @@ import { copiar, direccionActual, useInvitacion } from "../navegador";
 import { usePaleta } from "../tema";
 
 /**
- * Lo primero que ve quien abre el enlace en un iPhone. Va antes de pedir el nombre porque Safari y el ícono
- * guardan las cosas por separado: quien se registra en Safari y después agrega el ícono, ahí queda afuera.
+ * Lo primero que ve quien abre el enlace en un iPhone. Va antes de entrar porque Safari y el ícono
+ * guardan las cosas por separado: quien entra en Safari y después agrega el ícono, ahí queda afuera.
  */
 export function Instalar({ seguir }: { seguir: () => void }) {
   const p = usePaleta();
@@ -18,12 +19,12 @@ export function Instalar({ seguir }: { seguir: () => void }) {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Formulario centrado>
-        <View style={{ backgroundColor: p.fuerte, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, alignSelf: "flex-start" }}><Texto letra="enorme">La Piedra Autista</Texto></View>
+        <View style={{ backgroundColor: p.fuerte, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, alignSelf: "flex-start" }}><Texto letra="enorme" color={p.sobreFuerte}>{APP.nombreEntero}</Texto></View>
         <Texto>Antes de entrar, agregala a tu pantalla de inicio. Queda como una app más.</Texto>
         <View style={{ gap: 14 }}>
           <Paso numero={1} detalle="Si no lo ves, tocá primero los tres puntitos.">Tocá Compartir <Compartir /></Paso>
           <Paso numero={2} detalle="Está más abajo en la lista. Si aparece «Abrir como app web», dejalo activado.">Elegí «Agregar a inicio»</Paso>
-          <Paso numero={3} detalle="Ahí ponés tu nombre y listo.">Abrí La Piedra desde el ícono nuevo</Paso>
+          <Paso numero={3} detalle={APP.textos.alAbrirElIcono}>Abrí {APP.nombre} desde el ícono nuevo</Paso>
         </View>
         {conInvitacion && (
           <View style={{ gap: 8 }}>

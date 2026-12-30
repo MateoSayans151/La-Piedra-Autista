@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Boton, BotonTexto, Chico, Texto } from "../componentes/basicos";
-import { Campo, Formulario } from "../componentes/formulario";
-import { Mensajes } from "../componentes/Mensajes";
-import { guardarYo, hacer } from "../estado";
-import { enNavegadorDeAndroid, olvidarInvitacion, useInvitacion } from "../navegador";
-import { ErrorNube, entrarConCodigo, registrar } from "../nube";
-import { usePaleta } from "../tema";
-import type { Perfil } from "../tipos";
+import { Boton, BotonTexto, Chico, Texto } from "../../componentes/basicos";
+import { Campo, Formulario } from "../../componentes/formulario";
+import { Mensajes } from "../../componentes/Mensajes";
+import { guardarYo, hacer } from "../../estado";
+import { enNavegadorDeAndroid, olvidarInvitacion, useInvitacion } from "../../navegador";
+import { ErrorNube, entrarConCodigo, registrar } from "../../nube";
+import { usePaleta } from "../../tema";
+import type { Perfil } from "../../tipos";
 
 /** La primera pantalla: el nombre y la invitación, que en la web ya viene en el enlace. */
 export function Unirse() {
@@ -41,7 +41,7 @@ export function Unirse() {
             <Campo nombre="Código" valor={codigo} alCambiar={setCodigo} autoCapitalize="characters" autoCorrect={false} />
             <Boton ancho texto="Entrar" apagado={!codigo.trim() || ocupado} alTocar={() => entrar(() => entrarConCodigo(codigo))} />
           </> : <>
-            <Texto>Las juntadas, las casas, los juegos y la partida de D&D del grupo.</Texto>
+            <Texto>Las juntadas, las casas y los juegos del grupo.</Texto>
             <Campo nombre="Nombre" valor={nombre} alCambiar={setNombre} autoCapitalize="words" />
             <Campo nombre="Apellido (opcional)" valor={apellido} alCambiar={setApellido} autoCapitalize="words" />
             {pedirInvitacion && (

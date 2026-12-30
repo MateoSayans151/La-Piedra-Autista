@@ -4,7 +4,7 @@ import { Boton, BotonTexto, Chico, Tarjeta, Texto } from "../../componentes/basi
 import { useCarga } from "../../componentes/carga";
 import { Confirmar } from "../../componentes/dialogos";
 import { actualizar, avisar, hacer } from "../../estado";
-import { compartirInvitacion } from "../../externo";
+import { compartirInvitacion } from "./compartir";
 import { rpc } from "../../nube";
 
 /** La invitación del grupo: es una sola, sirve para todos y se puede cambiar. Solo la ve quien administra. */

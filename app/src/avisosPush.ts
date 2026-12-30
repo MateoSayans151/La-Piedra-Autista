@@ -1,12 +1,13 @@
+import { APP } from "@app/datos";
 import { anotarError } from "./errores";
 import { avisar, cambiar, cuandoSeCierre, useEstado } from "./estado";
 import { enSafariDeIphone, esIphone } from "./navegador";
-import { ErrorNube, SinConexion, rpc } from "./nube";
+import { ErrorNube, SinConexion, propia, rpc } from "./nube";
 
 /** Activar y apagar los avisos con la app cerrada. Es solo de la versión web: la app de Android no usa este archivo. */
 
-const ELEGIDO = "piedra-avisos";      // "si" = los activó en este navegador
-const CALLADO = "piedra-avisos-despues";   // tocó «Ahora no»
+const ELEGIDO = `${APP.clave}-avisos`;      // "si" = los activó en este navegador
+const CALLADO = `${APP.clave}-avisos-despues`;   // tocó «Ahora no»
 const ARCHIVO = "/avisos-sw.js";
 
 let llave: string | null = null;   // la clave pública del servidor. null = no están disponibles: todavía no se instalaron en Supabase
@@ -38,7 +39,7 @@ async function suscribir(clave: string) {
   let s = await pushManager.getSubscription();
   if (s && aBase64(s.options.applicationServerKey) !== clave) { await s.unsubscribe(); s = null; }
   s ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deBase64(clave) });
-  await rpc("piedra_push_guardar", { p_endpoint: s.endpoint, p_p256dh: aBase64(s.getKey("p256dh")), p_auth: aBase64(s.getKey("auth")) });
+  await rpc(propia("push_guardar"), { ...APP.alSuscribir, p_endpoint: s.endpoint, p_p256dh: aBase64(s.getKey("p256dh")), p_auth: aBase64(s.getKey("auth")) });
 }
 
 async function desuscribir() {
@@ -63,7 +64,7 @@ export async function activarAvisos() {
 }
 
 export async function apagarAvisos() {
-  await rpc("piedra_push_borrar");
+  await rpc(propia("push_borrar"));
   await desuscribir();
   redibujar();
 }
@@ -71,7 +72,7 @@ export async function apagarAvisos() {
 /** Al entrar: pregunta si están disponibles y, si la persona los tenía activados, confirma que este dispositivo siga suscripto. */
 export async function prepararAvisos(insistir = true) {
   let r: { llave: string | null } | null = null;
-  try { r = await rpc("piedra_push_estado"); llave = r?.llave ?? null; }
+  try { r = await rpc(propia("push_estado")); llave = r?.llave ?? null; }
   catch (e) {
     llave = null;
     if (!(e instanceof SinConexion) && !(e instanceof ErrorNube && (e.esperado || e.codigo === 404))) anotarError("preparar avisos", e);   // 404: falta el SQL en Supabase

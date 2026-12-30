@@ -3,53 +3,41 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { BotonBorde, BotonTexto, Chico, Subtitulo, Tarjeta, Texto } from "../../componentes/basicos";
 import { Segun, useCarga } from "../../componentes/carga";
 import { Icono, type NombreIcono } from "../../componentes/iconos";
-import { abrirMundo, ir, useEsAdmin } from "../../estado";
+import { PermisoAvisos } from "../../componentes/PermisoAvisos";
+import { abrirMundo, ir, useEstado } from "../../estado";
 import { fechaLinda } from "../../fechas";
 import { listas, usePaleta } from "../../tema";
 import type { Mundo } from "../../tipos";
-import { SinDnd } from "./SinDnd";
+import { Entrar } from "./Entrar";
 
-/** La entrada a D&D: los mundos de cada persona y lo que sirve para todos. */
+/** La pantalla principal de Dragones: los mundos de cada persona y lo que sirve para todos. */
 export function Mundos() {
   const p = usePaleta();
-  const esAdmin = useEsAdmin();
+  const crea = useEstado(e => e.yo?.crea === true);
   const carga = useCarga<Mundo[]>("krabor_mundos_lista");
-  const todos = carga.valor;
-  if (!todos) return <Segun carga={carga} vacio="">{() => null}</Segun>;
-  if (!todos.length && !esAdmin) return <SinDnd />;
+  const mios = carga.valor;
+  if (!mios) return <Segun carga={carga} vacio="">{() => null}</Segun>;
+  if (!mios.length) return <Entrar primera />;
 
-  const mios = todos.filter(m => m.participo);
-  const activos = mios.filter(m => !m.archivado), archivados = mios.filter(m => m.archivado), ajenos = todos.filter(m => !m.participo);
+  const activos = mios.filter(m => !m.archivado), archivados = mios.filter(m => m.archivado);
   return (
     <ScrollView contentContainerStyle={listas.contenido}>
+      <PermisoAvisos />
       {carga.error && <Chico>{`${carga.error} Mostrando lo último guardado.`}</Chico>}
       {activos.map(m => <TarjetaMundo key={m.id} mundo={m} />)}
-      {!activos.length && <Texto color={p.gris}>{mios.length ? "Todos tus mundos están archivados." : "Todavía no participás en ningún mundo. Creá uno, o entrá a otro con el código que te dé su DM."}</Texto>}
+      {!activos.length && <Texto color={p.gris}>Todos tus mundos están archivados.</Texto>}
       <View style={e.botones}>
-        {esAdmin && <BotonBorde texto="Crear un mundo" alTocar={() => ir({ tipo: "editarMundo", mundo: null })} />}
-        <BotonTexto texto="Entrar con un código" alTocar={() => ir({ tipo: "sumarMundo" })} style={[{ alignSelf: "center" }, !esAdmin && { marginLeft: -12 }]} />
+        {crea && <BotonBorde texto="Crear un mundo" alTocar={() => ir({ tipo: "editarMundo", mundo: null })} />}
+        <BotonTexto texto="Entrar con un código" alTocar={() => ir({ tipo: "sumarMundo" })} style={[{ alignSelf: "center" }, !crea && { marginLeft: -12 }]} />
       </View>
 
-      {mios.length > 0 && <>
-        <Subtitulo>Para cualquier mundo</Subtitulo>
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <Atajo icono="oraculo" titulo="Oráculo de reglas" detalle="Preguntas de reglas, sin historia" alTocar={() => ir({ tipo: "oraculoReglas" })} />
-          <Atajo icono="libro" titulo="Reglamento" detalle="Conjuros, clases, objetos y más" alTocar={() => ir({ tipo: "reglamento" })} />
-        </View>
-      </>}
+      <Subtitulo>Para cualquier mundo</Subtitulo>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <Atajo icono="oraculo" titulo="Oráculo de reglas" detalle="Preguntas de reglas, sin historia" alTocar={() => ir({ tipo: "oraculoReglas" })} />
+        <Atajo icono="libro" titulo="Reglamento" detalle="Conjuros, clases, objetos y más" alTocar={() => ir({ tipo: "reglamento" })} />
+      </View>
 
       {archivados.length > 0 && <Plegado titulo={`Archivados (${archivados.length})`}>{archivados.map(m => <TarjetaMundo key={m.id} mundo={m} />)}</Plegado>}
-      {ajenos.length > 0 && (
-        <Plegado titulo={`Otros mundos del grupo (${ajenos.length})`}>
-          <Chico>Los ves porque administrás el grupo. Podés cambiar sus datos o archivarlos, pero no ver lo que tienen adentro.</Chico>
-          {ajenos.map(m => (
-            <Tarjeta key={m.id} alTocar={() => ir({ tipo: "editarMundo", mundo: m })}>
-              <Texto letra="titulo">{m.nombre}</Texto>
-              <Chico>{[m.sistema_nombre, m.dirige ? `Dirige ${m.dirige}` : "Sin DM", m.archivado ? "archivado" : ""].filter(Boolean).join(" · ")}</Chico>
-            </Tarjeta>
-          ))}
-        </Plegado>
-      )}
     </ScrollView>
   );
 }

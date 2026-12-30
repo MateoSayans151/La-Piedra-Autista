@@ -5,7 +5,7 @@ import { usePaleta } from "../tema";
 import type { Contestacion, Respuesta } from "../tipos";
 import { Boton, BotonBorde, Chico } from "./basicos";
 
-/* La usan las juntadas y las reuniones de D&D. */
+/* La usan las juntadas y las reuniones de Dragones. */
 
 const OPCIONES: [Respuesta, string][] = [["si", "Voy"], ["quizas", "Quizás"], ["no", "No puedo"]];
 

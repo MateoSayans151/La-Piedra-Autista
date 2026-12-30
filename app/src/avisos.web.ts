@@ -1,20 +1,21 @@
+import { abrirAviso, esDeEstaApp } from "@app/abrirAviso";
 import { alVolver, prepararAvisos, sePuede } from "./avisosPush";
-import { abrirMundo, actualizar, avisar, cambiar, verEstado } from "./estado";
-import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
+import { actualizar, avisar } from "./estado";
+import { guardarUltimoAviso, iniciar, perfilGuardado, propia, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
 
 export { prepararAvisos };
 
 /**
  * Los avisos en la versión web. Con la app abierta se fija cada minuto si hay algo nuevo, para actualizar lo que se ve.
- * Con la app cerrada los manda la función piedra-push de Supabase y los muestra public/avisos-sw.js, si la persona los activó (avisosPush.ts).
+ * Con la app cerrada los manda la función piedra-push de Supabase y los muestra avisos-sw.js (en public/ o web-dragones/), si la persona los activó (avisosPush.ts).
  */
 export async function revisarAvisos(): Promise<boolean> {
   await iniciar();
   if (!perfilGuardado()) return false;
-  const r = await rpc<{ ultimo: number; avisos: Aviso[] }>("piedra_avisos_nuevos", { p_desde: ultimoAviso() });
+  const r = await rpc<{ ultimo: number; avisos: Aviso[] }>(propia("avisos_nuevos"), { p_desde: ultimoAviso() });
   if (r.ultimo !== ultimoAviso()) await guardarUltimoAviso(r.ultimo);
-  return r.avisos.length > 0;
+  return r.avisos.some(esDeEstaApp);
 }
 
 /* ---------- Tocar un aviso ---------- */
@@ -39,10 +40,9 @@ function tocaron(destino: Destino) {
 
 function abrirPendiente() {
   if (!pendiente) return;
-  const { donde, ref, mundo } = pendiente;
+  const destino = pendiente;
   pendiente = null;
-  if (donde === "dnd") { abrirMundo(mundo || null); actualizar(); }   // se actualiza por si recién me suman a ese mundo
-  else cambiar({ enDnd: false, mundo: null, pestana: 0, pila: donde === "grupo" && ref ? [{ tipo: "juntada", id: ref }] : [], version: verEstado().version + 1 });   // los avisos libres están en la pantalla principal
+  abrirAviso(destino);
 }
 
 addEventListener("hashchange", () => { const d = leerDestino(); if (d) tocaron(d); });

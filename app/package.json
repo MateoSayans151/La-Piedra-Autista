@@ -1,6 +1,6 @@
 {
   "name": "la-piedra",
-  "version": "3.3.0",
+  "version": "4.0.0",
   "main": "index.ts",
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -27,11 +27,15 @@
   },
   "scripts": {
     "start": "expo start",
-    "tipos": "tsc --noEmit",
+    "tipos": "tsc --noEmit && tsc --noEmit -p tsconfig.dragones.json",
     "apk": "node scripts/compilar.mjs",
+    "apk:dragones": "node scripts/compilar.mjs dragones",
     "apk:prueba": "node scripts/compilar.mjs prueba",
+    "apk:dragones:prueba": "node scripts/compilar.mjs dragones prueba",
     "web:compilar": "node scripts/web.mjs",
+    "web:compilar:dragones": "node scripts/web.mjs dragones",
     "web:prueba": "node scripts/web.mjs prueba",
+    "web:prueba:dragones": "node scripts/web.mjs dragones prueba",
     "publicar": "node scripts/publicar.mjs"
   },
   "private": true

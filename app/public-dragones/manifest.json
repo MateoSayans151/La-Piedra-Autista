@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Dragones",
+  "short_name": "Dragones",
+  "description": "Tus mundos de D&D",
+  "lang": "es",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12151C",
+  "theme_color": "#12151C",
+  "icons": [
+    { "src": "/iconos/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/recortable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { TextStyle } from "react-native";
 
 /**
- * Los colores de la app. Hay dos paletas: la de La Piedra (blanco y amarillo) y la de D&D (noche y ámbar).
+ * Los colores de la app. Hay una paleta por app: la de La Piedra (blanco y amarillo) y la de Dragones (noche y ámbar).
  * Para cambiar un color de toda la app alcanza con tocarlo acá.
  */
 const piedra = {
@@ -48,7 +48,7 @@ export const letras = {
   chico: { fontSize: 13, lineHeight: 18 }
 } as const satisfies Record<string, TextStyle>;
 
-/** D&D usa títulos con serifa, como un libro viejo; La Piedra, letra gruesa y simple. */
+/** Dragones usa títulos con serifa, como un libro viejo; La Piedra, letra gruesa y simple. */
 export const letraDeTitulo = (p: Paleta): TextStyle => p.oscura ? { fontFamily: "serif", fontWeight: "600" } : { fontWeight: "700" };
 
 /** Espacios de las listas. Abajo queda lugar para el botón flotante. */

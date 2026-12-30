@@ -6,8 +6,11 @@ export type Respuesta = "si" | "no" | "quizas";
 export type PerfilDnd = { id: string; nombre: string; es_dm: boolean; mundo: string; mundo_id?: string; sincronizado: string | null };
 /** Un mundo en el que participo. `soy` es mi nombre ahí y `miembro` su id: se puede ser DM en uno y jugar en otro. */
 export type MiMundo = { id: string; nombre: string; sistema_nombre: string; archivado: boolean; conectado: boolean; miembro: string; soy: string; es_dm: boolean };
-/** Quién soy en el grupo. `dnd` es el mundo que ven las versiones anteriores de la app (null si no juego). `mundos` falta si la base todavía no tiene 6-mundos.sql. */
-export type Perfil = { id?: string; nombre: string; sobre?: string; admin: boolean; dnd: PerfilDnd | null; mundos?: MiMundo[] };
+/**
+ * Quién soy. En La Piedra, en el grupo: `admin` lo administra, y `dnd` y `mundos` son para las versiones anteriores (se descartan).
+ * En Dragones: `mundos` son los que abrí en este dispositivo, `crea` si puedo crear otros y `admin` si dirijo el primero de todos (ve los errores).
+ */
+export type Perfil = { id?: string; nombre: string; sobre?: string; admin: boolean; crea?: boolean; dnd?: PerfilDnd | null; mundos?: MiMundo[] };
 
 export type Integrante = {
   id: string; nombre: string; sobre: string; admin: boolean; yo: boolean; unido: boolean; miembro: string | null; juegos: string[];
@@ -36,14 +39,17 @@ export type Aviso = { id: number; titulo: string; texto: string; fecha: string |
 
 /* ---------- Dungeons & Dragons ---------- */
 
-/** Un mundo en la lista. Quien administra el grupo ve también los que no juega (`participo` en false), sin nada de su contenido. */
+/** Un mundo en la lista. */
 export type Mundo = {
   id: string; nombre: string; descripcion: string; sistema: string; sistema_nombre: string; archivado: boolean; conectado: boolean;
   participo: boolean; es_dm: boolean; soy: string | null; editable: boolean; dirige: string | null;
   proxima: { titulo: string; fecha: string; mi_respuesta: Respuesta | null } | null;
 };
-/** Un jugador de un mundo. `manual`: sumado desde la app, sin usuario de Foundry. `integrante` y `persona`: quién es en el grupo. */
-export type Miembro = { id: string; nombre: string; es_dm: boolean; manual: boolean; integrante: string | null; persona: string | null; soy_yo: boolean };
+/**
+ * Un jugador de un mundo. `manual`: sumado desde la app, sin usuario de Foundry. `apodo`: el nombre que se puso, si no es el de Foundry.
+ * `dragones`: en cuántos dispositivos entró a Dragones, y `celulares` cuenta también los que entran por una versión vieja de La Piedra. `codigo`: el que todavía no usó.
+ */
+export type Miembro = { id: string; nombre: string; apodo: string | null; es_dm: boolean; manual: boolean; soy_yo: boolean; codigo: string | null; dragones: number; celulares: number };
 export type Conexion = { clave: string; foundry_nombre: string | null; sincronizado: string | null };
 export type Reunion = {
   id: string; titulo: string; fecha: string; lugar: string; notas: string; cancelada: boolean; mi_respuesta: Respuesta | null; respuestas: Contestacion[];

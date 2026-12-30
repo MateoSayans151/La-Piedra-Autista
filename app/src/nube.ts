@@ -1,12 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import PiedraNativo from "../modules/piedra-nativo";
+import { APP } from "@app/datos";
 import { alCambiarEnOtraPestana } from "./navegador";
 import { llave, url } from "./servidor";
 import type { Perfil, PerfilDnd } from "./tipos";
 
 /* Conexión directa con Supabase (la dirección está en configuracion.ts). Cada celular tiene su propia sesión y la base decide qué puede ver. */
 
-/** Un error que mandó el servidor. `sinSesion`: hay que volver a entrar al grupo. `sinDnd`: no tiene acceso a la partida. `sinInvitacion`: falta o venció. */
+/** Un error que mandó el servidor. `sinSesion`: hay que volver a entrar. `sinDnd`: no tiene acceso a ese mundo. `sinInvitacion`: falta o venció. */
 export class ErrorNube extends Error {
   /** true = lo decidió la base (falta un dato, no hay permiso…): no es una falla de la app. */
   readonly esperado: boolean;
@@ -32,7 +33,7 @@ export class SinConexion extends Error {
 type Sesion = { acceso: string; renovar: string; vence: number };
 type Guardado = { sesion: Sesion | null; perfil: Perfil | null; aviso: number | null };
 
-const CLAVE = "piedra";
+const CLAVE = APP.clave;
 const PAGINA = "pagina:";
 let guardado: Guardado = { sesion: null, perfil: null, aviso: null };
 let inicio: Promise<void> | null = null;
@@ -114,8 +115,8 @@ async function pedir(ruta: string, cuerpo: Args, token: string | null, espera = 
 
   let e: { error_code?: string; code?: string; hint?: string; message?: string; msg?: string } = {};
   try { e = JSON.parse(texto) ?? {}; } catch { /* el servidor no mandó JSON */ }
-  if (e.error_code === "anonymous_provider_disabled") throw new ErrorNube("El DM tiene que activar «Allow anonymous sign-ins» en Supabase.");
-  if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten (el último es 6-mundos.sql).", { codigo: r.status });
+  if (e.error_code === "anonymous_provider_disabled") throw new ErrorNube("Falta activar «Allow anonymous sign-ins» en Supabase.");
+  if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten.", { codigo: r.status });
   throw new ErrorNube(e.message || e.msg || `El servidor respondió con un error (${r.status}).`, {
     sinSesion: e.hint === "sin_grupo" || r.status === 401, sinDnd: e.hint === "sin_sesion", sinInvitacion: e.hint === "sin_invitacion", codigo: r.status,
     esperado: e.code === "P0001" || e.hint === "sin_grupo" || e.hint === "sin_sesion"   // P0001 = "raise exception" de nuestro SQL
@@ -134,7 +135,7 @@ let renovando: Promise<string> | null = null;   // si varios pedidos necesitan r
 async function token(): Promise<string> {
   await iniciar();
   const s = guardado.sesion;
-  if (!s) throw new ErrorNube("Este celular no está unido al grupo.", { sinSesion: true, esperado: true });
+  if (!s) throw new ErrorNube(APP.textos.sinEntrar, { sinSesion: true, esperado: true });
   if (s.vence - 60000 > Date.now()) return s.acceso;
   return (renovando ??= renovar(s.renovar).finally(() => { renovando = null; }));
 }
@@ -144,11 +145,14 @@ async function renovar(refresh_token: string) {
   catch (e) {
     if (!(e instanceof ErrorNube)) throw e;
     if (![400, 401, 403].includes(e.codigo)) throw new ErrorNube("El servidor no responde. Probá en un rato.", { codigo: e.codigo });
-    throw new ErrorNube("La sesión de este celular venció. Pedí otra invitación.", { sinSesion: true, esperado: true });
+    throw new ErrorNube(APP.textos.sesionVencida, { sinSesion: true, esperado: true });
   }
 }
 
 const leer = <T>(texto: string) => (texto.trim() ? JSON.parse(texto) : null) as T;
+
+/** El nombre de una función propia de cada app: con "perfil", piedra_perfil o dragones_perfil. */
+export const propia = (nombre: string) => `${APP.clave}_${nombre}`;
 
 /** Llama a una función de la base. */
 export async function rpc<T = unknown>(nombre: string, args: Args = {}): Promise<T> {
@@ -186,17 +190,15 @@ export async function registrar(nombre: string, apellido: string, invitacion: st
   return rpc<Perfil>("piedra_registrar", { p_nombre: nombre, p_apellido: apellido, p_invitacion: invitacion.match(/[0-9a-f]{32}/i)?.[0] ?? invitacion.trim() });
 }
 
-/** Para quien ya estaba en el grupo y cambió de celular. */
+/** En La Piedra, para quien ya estaba y cambió de celular. En Dragones es la única forma de entrar, y cada código suma un mundo. */
 export async function entrarConCodigo(texto: string) {
   await abrirSesion();
-  return rpc<Perfil>("piedra_unirse", { p_codigo: codigo(texto) });
+  return rpc<Perfil>(APP.entrar, { p_codigo: codigo(texto) });
 }
 
-export const entrarADnd = (texto: string) => rpc<Perfil>("piedra_dnd_entrar", { p_codigo: codigo(texto) });
-
-/** Acepta el código solo o un mensaje entero que lo contenga (también las invitaciones viejas, KRABOR.…). */
+/** Acepta el código solo, un enlace o un mensaje entero que lo contenga (también las invitaciones viejas, KRABOR.…). */
 function codigo(texto: string): string {
   const vieja = texto.match(/(?:KRABOR|PIEDRA)\.([A-Za-z0-9_-]+)/);
   if (vieja) try { return (JSON.parse(atob(vieja[1].replace(/-/g, "+").replace(/_/g, "/"))) as { c: string }).c; } catch { /* no era una invitación */ }
-  return texto.match(/\b[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}\b/i)?.[0] ?? texto;
+  return texto.match(/#i=([0-9a-f]{12})\b/i)?.[1] ?? texto.match(/\b[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}\b/i)?.[0] ?? texto;
 }

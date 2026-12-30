@@ -2,6 +2,7 @@ import Svg, { Path } from "react-native-svg";
 
 /** Los dibujos de la app, en una cuadrícula de 24 x 24. Para sumar uno alcanza con agregarlo a esta lista. */
 const DIBUJOS = {
+  arcade: "M7.5,6 H16.5 A6,6 0 0 1 22.4,11 L23,15.6 A3,3 0 0 1 17.9,18.2 L15.5,16 H8.5 L6.1,18.2 A3,3 0 0 1 1,15.6 L1.6,11 A6,6 0 0 1 7.5,6z M7,8.5 V10.2 H5.3 V11.8 H7 V13.5 H8.6 V11.8 H10.3 V10.2 H8.6 V8.5z M15,11.4 a1.2,1.2 0 1 0 0,2.4 a1.2,1.2 0 1 0 0,-2.4z M17.8,8.4 a1.2,1.2 0 1 0 0,2.4 a1.2,1.2 0 1 0 0,-2.4z",
   atras: "M20,11 H7.83 L13.42,5.41 L12,4 L4,12 L12,20 L13.41,18.59 L7.83,13 H20z",
   calendario: "M20,3 H19 V1 H17 V3 H7 V1 H5 V3 H4 C2.9,3 2,3.9 2,5 V21 C2,22.1 2.9,23 4,23 H20 C21.1,23 22,22.1 22,21 V5 C22,3.9 21.1,3 20,3z M20,21 H4 V8 H20z",
   cerrar: "M19,6.41 L17.59,5 L12,10.59 L6.41,5 L5,6.41 L10.59,12 L5,17.59 L6.41,19 L12,13.41 L17.59,19 L19,17.59 L13.41,12z",

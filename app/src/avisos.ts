@@ -2,10 +2,11 @@ import * as BackgroundTask from "expo-background-task";
 import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import PiedraNativo from "../modules/piedra-nativo";
+import { abrirAviso, esDeEstaApp } from "@app/abrirAviso";
+import { APP } from "@app/datos";
 import { anotarError } from "./errores";
-import { abrirMundo, actualizar, cambiar } from "./estado";
 import { fechaLinda } from "./fechas";
-import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
+import { guardarUltimoAviso, iniciar, perfilGuardado, propia, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
 
 /**
@@ -23,8 +24,9 @@ export const revisarAvisos = () => (revisando ??= revisar().finally(() => { revi
 async function revisar(): Promise<boolean> {
   await iniciar();
   if (!perfilGuardado()) return false;
-  const r = await rpc<{ ultimo: number; avisos: Aviso[] }>("piedra_avisos_nuevos", { p_desde: ultimoAviso() });
-  for (const a of r.avisos) {
+  const r = await rpc<{ ultimo: number; avisos: Aviso[] }>(propia("avisos_nuevos"), { p_desde: ultimoAviso() });
+  const nuevos = r.avisos.filter(esDeEstaApp);
+  for (const a of nuevos) {
     await Notifications.scheduleNotificationAsync({
       identifier: `aviso-${a.id}`,
       content: { title: a.titulo, body: [fechaLinda(a.fecha), a.texto].filter(Boolean).join("\n"), data: { id: a.ref, donde: a.donde, mundo: a.mundo ?? null } },
@@ -32,7 +34,7 @@ async function revisar(): Promise<boolean> {
     });
   }
   if (r.ultimo !== ultimoAviso()) await guardarUltimoAviso(r.ultimo);
-  return r.avisos.length > 0;
+  return nuevos.length > 0;
 }
 
 /** Lo que corre con la app cerrada. Se define al cargar el archivo, porque Android abre solo el código, sin pantallas. */
@@ -48,7 +50,7 @@ Notifications.setNotificationHandler({
 /** Prepara el canal, pide permiso y deja programada la revisión con la app cerrada. */
 export async function prepararAvisos() {
   try {
-    await Notifications.setNotificationChannelAsync(CANAL, { name: "Juntadas y reuniones", importance: Notifications.AndroidImportance.HIGH });
+    await Notifications.setNotificationChannelAsync(CANAL, { name: APP.textos.canalDeAvisos, importance: Notifications.AndroidImportance.HIGH });
     await BackgroundTask.registerTaskAsync(TAREA, { minimumInterval: 15 });
     if (!(await Notifications.getPermissionsAsync()).granted) await Notifications.requestPermissionsAsync();
   } catch (e) { anotarError("preparar avisos", e); }
@@ -59,9 +61,7 @@ export function atenderToques(): () => void {
   const abrir = (r: Notifications.NotificationResponse) => {
     const { id, donde, mundo } = r.notification.request.content.data as { id?: string; donde?: string; mundo?: string | null };
     Notifications.clearLastNotificationResponse();
-    if (!id) return;
-    if (donde === "dnd") { abrirMundo(mundo ?? null); actualizar(); }   // se actualiza por si recién me suman a ese mundo
-    else cambiar({ enDnd: false, mundo: null, pestana: 0, pila: donde === "mensaje" ? [] : [{ tipo: "juntada", id }] });   // los avisos libres están en la pantalla principal
+    if (id) abrirAviso({ donde, ref: id, mundo });
   };
   const ultima = Notifications.getLastNotificationResponse();
   if (ultima) abrir(ultima);

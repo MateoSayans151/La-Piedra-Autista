@@ -7,7 +7,7 @@ import { abrirMundo, actualizar, avisar, guardarYo, hacer, volver } from "../../
 import { rpc } from "../../nube";
 import type { Mundo, Perfil } from "../../tipos";
 
-/** Crear un mundo (quien administra el grupo) o cambiar sus datos (su DM o quien administra). */
+/** Crear un mundo (quien ya dirige alguno) o cambiar sus datos (su DM). */
 export function EditarMundo({ mundo: m }: { mundo: Mundo | null }) {
   const [nombre, setNombre] = useState(m?.nombre ?? "");
   const [descripcion, setDescripcion] = useState(m?.descripcion ?? "");
@@ -22,7 +22,7 @@ export function EditarMundo({ mundo: m }: { mundo: Mundo | null }) {
     setOcupado(true);
     const bien = await hacer("crear mundo", async () => {
       const id = await guardar();
-      await guardarYo(await rpc<Perfil>("piedra_perfil"));
+      await guardarYo(await rpc<Perfil>("dragones_perfil"));
       abrirMundo(id);
       actualizar();
       avisar("Mundo creado. En el engranaje sumás jugadores.");

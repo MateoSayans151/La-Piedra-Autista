@@ -15,7 +15,7 @@ const PASOS = [
   "En la computadora donde usás Foundry, abrí el mundo que querés conectar. En Gestionar módulos, activá «App del celular (La Piedra Autista)».",
   "Entrá a Configurar ajustes → App del celular, pegá los tres datos de abajo y guardá.",
   "En la pestaña Diarios tocá «App del celular» y después «Subir todo de nuevo». Desde ahí, los cambios se suben solos.",
-  "Volvé a la app, a la pantalla Mesa, y emparejá a cada jugador con su usuario de Foundry."
+  "Volvé a la app, a la pantalla Mesa, y mandale su código a cada usuario de Foundry. A quien ya habías sumado a mano, emparejalo con el suyo."
 ];
 
 /** Solo para el DM: cómo conectar este mundo con uno de Foundry. La clave no se guarda en el celular. */

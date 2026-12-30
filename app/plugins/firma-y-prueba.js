@@ -6,9 +6,9 @@ const MARCA = "// --- La Piedra: firma y variante de prueba ---";
  * Cuatro ajustes al proyecto Android que genera Expo:
  * 1. Firma la app con la misma llave de siempre (android/firma.properties de la versión en Kotlin), para poder
  *    instalarla encima. Las claves se leen al compilar y no se copian acá.
- * 2. Variante de prueba: con KRABOR_PRUEBA=1 sale como com.krabor.app.prueba y puede hablar con un servidor de la PC.
+ * 2. Variante de prueba: con KRABOR_PRUEBA=1 el paquete termina en .prueba (se instala aparte de la app de verdad) y puede hablar con un servidor de la PC.
  * 3. En Windows las rutas largas cortan la compilación: se le pide a CMake que use nombres cortos.
- * 4. El calendario y el reloj de Android salen con el dorado de la app.
+ * 4. El calendario y el reloj de Android salen claros y con el dorado de La Piedra, también en Dragones: en el tema oscuro los días no se leen.
  */
 const extra = `
 ${MARCA}

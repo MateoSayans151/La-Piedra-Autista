@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { anotarError } from "./errores";
-import { cuandoSePierdanMundos, dondeEs, fallo, verEstado } from "./estado";
+import { cuandoSePierdanMundos, dondeEs, fallo } from "./estado";
 import { ErrorNube, SinConexion, funcion, rpc } from "./nube";
 import type { Consulta } from "./tipos";
 
@@ -40,11 +40,8 @@ export async function cargarCharla(mundo: string | null) {
 const FUNCION = "quick-action";
 const VIEJA = "Falta actualizar el Oráculo: el que está publicado todavía no sabe elegir el mundo. Hay que volver a publicar en Supabase la función quick-action.";
 
-/** La función dice qué mundo usó. La versión anterior no lo dice y usa siempre el mismo: su respuesta solo vale para ese. */
-function esDeAca(r: Consulta, mundo: string | null) {
-  if (mundo === null) return r.general === true;
-  return r.mundo === undefined ? verEstado().yo?.dnd?.mundo_id === mundo : r.mundo === mundo;
-}
+/** La función dice qué mundo usó. Si no lo dice, es una versión que no sabe elegirlo y su respuesta puede ser de otro. */
+const esDeAca = (r: Consulta, mundo: string | null) => mundo === null ? r.general === true : r.mundo === mundo;
 
 export async function preguntar(mundo: string | null) {
   const { borrador, pendiente } = ver(mundo);

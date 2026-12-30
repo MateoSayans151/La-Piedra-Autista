@@ -16,6 +16,10 @@ do $$ begin
   if to_regclass('public.piedra_push_config') is null then
     raise exception 'Antes de este archivo hay que correr los anteriores, en orden: 1, 2, 3, 4 y 5.';
   end if;
+  -- Control: con 7-dragones.sql ya instalado, este archivo volvería a mezclar las dos apps
+  if to_regclass('public.dragones_accesos') is not null then
+    raise exception 'No hace falta correr este archivo: la base ya está en una versión más nueva (7-dragones.sql). No se cambió nada.';
+  end if;
 end $$;
 
 -- ---------- Tablas ----------

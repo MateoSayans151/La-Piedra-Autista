@@ -1,9 +1,9 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import { ErrorNube, SinConexion, haySesion, rpc } from "./nube";
+import { ErrorNube, SinConexion, haySesion, propia, rpc } from "./nube";
 
 /**
- * Registro de errores: los anota en la base (función `piedra_error_anotar`) para poder revisarlos después.
+ * Registro de errores: los anota en la base (función `piedra_error_anotar` o `dragones_error_anotar`) para poder revisarlos después.
  * Nunca falla ni se llama a sí mismo. No hay que pasarle códigos, sesiones ni lo que escribió la persona.
  */
 const ultimos = new Map<string, number>();   // para no repetir el mismo error a cada rato
@@ -16,7 +16,7 @@ export function anotarError(origen: string, e: unknown, detalle = "") {
     if (Date.now() - (ultimos.get(clave) ?? 0) < 60_000) return;
     ultimos.set(clave, Date.now());
     const donde = detalle || (e instanceof Error && !(e instanceof ErrorNube) ? e.stack ?? "" : "");
-    rpc("piedra_error_anotar", {
+    rpc(propia("error_anotar"), {
       p_origen: origen.slice(0, 80), p_mensaje: mensaje.slice(0, 500), p_detalle: donde.slice(0, 2000),
       p_version: `${Platform.OS === "web" ? "web" : "app"} ${Constants.expoConfig?.version ?? "?"}`
     }).catch(() => {});

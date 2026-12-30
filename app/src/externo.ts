@@ -1,5 +1,4 @@
 import { Linking, Platform, Share } from "react-native";
-import { DIRECCION_WEB } from "./configuracion";
 import { avisar, cambiar } from "./estado";
 
 /* Lo que abre otras apps del celular. */
@@ -27,7 +26,7 @@ export async function abrirMapa(direccion: string) {
 }
 
 /** Abre el menú de compartir del celular. Si el navegador no lo tiene o no lo deja abrir, muestra el texto para copiarlo. */
-async function compartir(texto: string, titulo: string) {
+export async function compartir(texto: string, titulo: string) {
   if (Platform.OS !== "web") { await Share.share({ message: texto }, { dialogTitle: titulo }); return; }
   try { await navigator.share({ text: texto }); }
   catch (e) { if (!(e instanceof Error && e.name === "AbortError")) cambiar({ paraCopiar: texto }); }   // AbortError: se arrepintió
@@ -37,12 +36,4 @@ async function compartir(texto: string, titulo: string) {
 export async function compartirCodigo(mensaje: string, codigo: string) {
   const legible = codigo.match(/.{1,4}/g)?.join("-") ?? codigo;
   await compartir(`${mensaje}\n\n${legible}\n\nSirve una sola vez.`, "Mandar el código");
-}
-
-/** Manda la invitación al grupo. El código va después del # para que nunca llegue al servidor de la página. */
-export async function compartirInvitacion(codigo: string) {
-  const direccion = Platform.OS === "web" ? location.origin : DIRECCION_WEB;
-  await compartir(direccion
-    ? `Entrá a La Piedra Autista, la app del grupo:\n\n${direccion}/#i=${codigo}\n\nEn iPhone abrilo con Safari. Si tenés la app de Android, copiá este mensaje y pegalo al entrar. Es solo para nosotros: no lo pases afuera.`
-    : `Código para entrar a La Piedra Autista, la app del grupo. Copiá este mensaje y pegalo al entrar:\n\n${codigo}\n\nEs solo para nosotros: no lo pases afuera.`, "Invitar al grupo");
 }

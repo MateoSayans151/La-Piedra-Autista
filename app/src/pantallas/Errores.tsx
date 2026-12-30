@@ -1,19 +1,20 @@
+import { APP } from "@app/datos";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
-import { BotonTexto, Chico, Tarjeta, Texto } from "../../componentes/basicos";
-import { Segun, useCarga } from "../../componentes/carga";
-import { Confirmar } from "../../componentes/dialogos";
-import { actualizar } from "../../estado";
-import { fechaLinda } from "../../fechas";
-import { rpc } from "../../nube";
-import { listas, usePaleta } from "../../tema";
-import type { ErrorAnotado } from "../../tipos";
+import { BotonTexto, Chico, Tarjeta, Texto } from "../componentes/basicos";
+import { Segun, useCarga } from "../componentes/carga";
+import { Confirmar } from "../componentes/dialogos";
+import { actualizar } from "../estado";
+import { fechaLinda } from "../fechas";
+import { propia, rpc } from "../nube";
+import { listas, usePaleta } from "../tema";
+import type { ErrorAnotado } from "../tipos";
 
-/** Lo que falló en la app y en el Oráculo. Solo lo ve quien administra el grupo. */
+/** Lo que falló en la app. En La Piedra lo ve quien administra el grupo; en Dragones, quien dirige el primer mundo, e incluye al Oráculo. */
 export function Errores() {
   const p = usePaleta();
   const [borrar, setBorrar] = useState(false);
-  const carga = useCarga<ErrorAnotado[]>("piedra_errores_lista");
+  const carga = useCarga<ErrorAnotado[]>(propia("errores_lista"));
   return (
     <View style={{ flex: 1 }}>
       <Segun carga={carga} vacio="No hay errores anotados.">
@@ -25,7 +26,7 @@ export function Errores() {
         )}
       </Segun>
       {borrar && <Confirmar pregunta="¿Borrar el registro de errores?" detalle="No se puede deshacer." si="Borrar todo" alCerrar={() => setBorrar(false)}
-        que={async () => { await rpc("piedra_errores_borrar"); actualizar(); }} />}
+        que={async () => { await rpc(propia("errores_borrar")); actualizar(); }} />}
     </View>
   );
 }
@@ -36,7 +37,7 @@ function TarjetaError({ error: x }: { error: ErrorAnotado }) {
     <Tarjeta alTocar={() => setAbierto(!abierto)}>
       <Texto fuerte>{x.mensaje}</Texto>
       <Chico>{[x.origen, fechaLinda(x.ultimo), x.veces > 1 ? `${x.veces} veces` : ""].filter(Boolean).join(" · ")}</Chico>
-      {abierto && <Chico>{[x.nombre ?? "Alguien que no está en el grupo", x.version, x.detalle].filter(Boolean).join("\n")}</Chico>}
+      {abierto && <Chico>{[x.nombre ?? APP.textos.errorDeNadie, x.version, x.detalle].filter(Boolean).join("\n")}</Chico>}
     </Tarjeta>
   );
 }

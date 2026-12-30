@@ -1,18 +1,51 @@
-# La Piedra Autista
+# La Piedra Autista y Dragones
 
-App de un grupo de amigos: juntadas, casas, juegos, fútbol y una pestaña de D&D con varios mundos, que se pueden conectar con Foundry VTT.
+Dos apps que salen del mismo código y usan la misma base, cada una con sus personas:
+
+- **La Piedra Autista:** la app de un grupo de amigos. Juntadas, casas, juegos, fútbol y un arcade.
+- **Dragones:** los mundos de D&D. Reuniones, personajes, wiki y Oráculo, con o sin Foundry VTT. Se entra con un código que da el DM; cada código abre un solo mundo.
 
 | Carpeta | Qué hay |
 |---|---|
-| `app/` | La app: React Native y TypeScript, con Expo. Android y web. |
-| `LaPiedra-web/` | La versión web ya compilada, lista para Vercel. Se rehace con `npm run web:compilar`. |
-| `supabase/` | La base (archivos SQL del 1 al 6, en orden; con el 6 instalado, los anteriores ya no hacen falta) y las funciones: la del Oráculo y la que manda los avisos a la web. |
+| `app/` | El código: React Native y TypeScript, con Expo. Android y web. |
+| `LaPiedra-web/`, `Dragones-web/` | Las versiones web ya compiladas, listas para Vercel. No se editan: se rehacen al compilar. |
+| `supabase/` | La base (archivos SQL en orden; el 7 separa las dos apps y, con él instalado, los anteriores ya no se corren) y las funciones: la del Oráculo y la que manda los avisos a la web. |
 | `android/` | La versión anterior, en Kotlin. |
 | `trailer/` | El código del trailer. |
 | `opcional-firebase/` | Avisos con Firebase. No se usa. |
 
-Desde `app/`: `npm install`, `npm run tipos`, `npm run apk`, `npm run web:compilar` y `npm run publicar -- "Qué cambió"`, que controla, sube a GitHub y espera a Vercel.
+## Cómo se reparten las dos apps
 
-Para armar el APK hacen falta `android/krabor.jks` y `android/firma.properties`. **No están en el repositorio y no hay que subirlos.**
+Lo propio de cada una está en `app/src/apps/piedra` y `app/src/apps/dragones`: sus textos, su navegación y su animación de entrada. El código compartido lo pide como `@app/…`, y al compilar `metro.config.js` elige la carpeta. Así ninguna lleva las pantallas de la otra. Las versiones están en `app/app.config.ts` y son independientes.
 
-En Vercel alcanza con importar el repositorio: `vercel.json` ya indica que se publica `LaPiedra-web`.
+## Comandos
+
+Desde `app/`, después de `npm install`:
+
+| La Piedra | Dragones | Para qué |
+|---|---|---|
+| `npm run apk` | `npm run apk:dragones` | El archivo para instalar en Android |
+| `npm run web:compilar` | `npm run web:compilar:dragones` | La versión web |
+| `npm run apk:prueba` y `web:prueba` | `npm run apk:dragones:prueba` y `web:prueba:dragones` | Versiones que hablan con un servidor de la PC |
+
+`npm run tipos` revisa las dos. `npm run publicar -- "Qué cambió"` controla, compila las dos webs, sube a GitHub y espera a Vercel.
+
+Para armar los APK hacen falta `android/krabor.jks` y `android/firma.properties`. **No están en el repositorio y no hay que subirlos.**
+
+## Vercel
+
+Son dos proyectos conectados a este mismo repositorio:
+
+- **La Piedra:** Root Directory vacío. El `vercel.json` de la raíz indica que se publica `LaPiedra-web`.
+- **Dragones:** Root Directory `Dragones-web`. Usa el `vercel.json` de esa carpeta y no mira el de la raíz.
+
+Para crear el de Dragones:
+
+1. En Vercel, **Add New… → Project** e importá este repositorio otra vez.
+2. En **Project Name** poné el nombre que quieras: con eso se arma la dirección.
+3. En **Root Directory** tocá **Edit**, elegí `Dragones-web` y confirmá.
+4. **Framework Preset:** Other. Lo demás queda como está. Tocá **Deploy**.
+5. Copiá la dirección que te da en `app/src/configuracion.ts`, en `dragones: ""`, sin barra al final.
+6. Volvé a armar `Dragones.apk`, para que los códigos que se mandan desde Android lleven el enlace, y publicá.
+
+Mientras la dirección esté vacía todo anda igual: Dragones comparte solo el código, y `publicar` avisa que falta.
