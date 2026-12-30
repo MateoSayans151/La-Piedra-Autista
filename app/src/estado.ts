@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { APP } from "@app/datos";
 import { anotarError } from "./errores";
 import { ErrorNube, SinConexion, guardarPerfil, olvidar, olvidarDnd, perfilGuardado } from "./nube";
+import type { JuegoArcade } from "./tipos/arcade";
 import type { Casa, Integrante, Juego, Juntada, MiMundo, Mundo, Perfil, Reunion, SeccionWiki } from "./tipos";
 
 /** Pantallas que se abren encima de las pestañas. El título y el contenido de cada una están en el Navegacion.tsx de su app. */
@@ -17,6 +18,7 @@ export type Pantalla =
   // Las dos apps
   | { tipo: "miCuenta" }
   | { tipo: "errores" }
+  | { tipo: "arcade"; juego: JuegoArcade }
   // Dragones: para cualquier mundo
   | { tipo: "editarMundo"; mundo: Mundo | null }
   | { tipo: "sumarMundo" }                    // entrar a otro mundo con un código
@@ -73,7 +75,7 @@ export const PESTANA_ARCADE = 3;
 /* ---------- Acciones ---------- */
 
 export const ir = (p: Pantalla) => cambiar({ pila: [...estado.pila, p] });
-export const volver = () => cambiar({ pila: estado.pila.slice(0, -1) });
+export const volver = () => cambiar({ pila: estado.pila.slice(0, -1), dialogos: [] });   // de una vez: dos cambios seguidos confunden al historial del navegador
 export const actualizar = () => cambiar({ version: estado.version + 1 });
 export const avisar = (texto: string) => cambiar({ mensaje: { texto, numero: (estado.mensaje?.numero ?? 0) + 1 } });
 /** Entra a un mundo por la primera pestaña. Con null vuelve a la lista. */

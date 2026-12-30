@@ -43,7 +43,7 @@ export function Marco({ titulo, detalle, volverA, boton, pestanas, sinPestanas, 
 
   const arriba = pila.at(-1);
   const izquierda = arriba ? { icono: "atras" as const, nombre: "Volver", alTocar: volver } : volverA;
-  const editando = arriba?.tipo.startsWith("editar") || arriba?.tipo === "miNombre";
+  const editando = arriba?.tipo.startsWith("editar") || arriba?.tipo === "miNombre" || arriba?.tipo === "arcade";   // ahí actualizar no sirve
 
   return (
     <View style={{ flex: 1, paddingLeft: bordes.left, paddingRight: bordes.right }}>
