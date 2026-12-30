@@ -32,7 +32,7 @@ export type Juntada = {
   id: string; titulo: string; fecha: string; notas: string; cancelada: boolean; casa: string | null; lugar: string; direccion: string;
   organiza: string | null; editable: boolean; mi_respuesta: Respuesta | null; respuestas: Contestacion[]; cosas: Cosa[];
 };
-export type Aviso = { id: number; titulo: string; texto: string; fecha: string | null; donde: "grupo" | "dnd"; ref: string; mundo?: string | null };
+export type Aviso = { id: number; titulo: string; texto: string; fecha: string | null; donde: "grupo" | "dnd" | "arcade"; ref: string; mundo?: string | null };
 
 /* ---------- Dungeons & Dragons ---------- */
 

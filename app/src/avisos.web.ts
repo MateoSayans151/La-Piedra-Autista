@@ -1,5 +1,5 @@
 import { alVolver, prepararAvisos, sePuede } from "./avisosPush";
-import { abrirMundo, actualizar, avisar, cambiar, verEstado } from "./estado";
+import { PESTANA_ARCADE, abrirMundo, actualizar, avisar, cambiar, verEstado } from "./estado";
 import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
 
@@ -42,6 +42,7 @@ function abrirPendiente() {
   const { donde, ref, mundo } = pendiente;
   pendiente = null;
   if (donde === "dnd") { abrirMundo(mundo || null); actualizar(); }   // se actualiza por si recién me suman a ese mundo
+  else if (donde === "arcade") cambiar({ enDnd: false, mundo: null, pestana: PESTANA_ARCADE, pila: [], version: verEstado().version + 1 });
   else cambiar({ enDnd: false, mundo: null, pestana: 0, pila: donde === "grupo" && ref ? [{ tipo: "juntada", id: ref }] : [], version: verEstado().version + 1 });   // los avisos libres están en la pantalla principal
 }
 

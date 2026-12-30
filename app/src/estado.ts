@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { anotarError } from "./errores";
 import { ErrorNube, SinConexion, guardarPerfil, olvidar, olvidarDnd, perfilGuardado } from "./nube";
+import type { JuegoArcade } from "./tipos/arcade";
 import type { Casa, Integrante, Juego, Juntada, MiMundo, Mundo, Perfil, Reunion, SeccionWiki } from "./tipos";
 
 /** Pantallas que se abren encima de las pestañas. El título y el contenido de cada una están en navegacion.tsx. */
@@ -15,6 +16,7 @@ export type Pantalla =
   | { tipo: "miCuenta" }
   | { tipo: "editarMensaje" }                 // escribirle un aviso al grupo
   | { tipo: "errores" }
+  | { tipo: "arcade"; juego: JuegoArcade }
   // Dungeons & Dragons: para cualquier mundo
   | { tipo: "editarMundo"; mundo: Mundo | null }
   | { tipo: "sumarMundo" }                    // entrar a otro mundo con un código
@@ -66,10 +68,13 @@ export const useDonde = () => dondeEs(useEstado(e => e.mundo));
 export const dondeEs = (mundo: string | null) => mundo ? { p_mundo: mundo } : { p_general: true };
 export const useEsAdmin = () => useEstado(e => e.yo?.admin === true);
 
+/** Qué pestaña de La Piedra es el Arcade: ahí llevan sus avisos. */
+export const PESTANA_ARCADE = 3;
+
 /* ---------- Acciones ---------- */
 
 export const ir = (p: Pantalla) => cambiar({ pila: [...estado.pila, p] });
-export const volver = () => cambiar({ pila: estado.pila.slice(0, -1) });
+export const volver = () => cambiar({ pila: estado.pila.slice(0, -1), dialogos: [] });   // de una vez: dos cambios seguidos confunden al historial del navegador
 export const actualizar = () => cambiar({ version: estado.version + 1 });
 export const avisar = (texto: string) => cambiar({ mensaje: { texto, numero: (estado.mensaje?.numero ?? 0) + 1 } });
 export const salirDeDnd = () => cambiar({ pila: [], enDnd: false, mundo: null, pestanaDnd: 0 });

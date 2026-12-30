@@ -8,6 +8,7 @@ import { Mensajes } from "./componentes/Mensajes";
 import { ParaCopiar } from "./componentes/ParaCopiar";
 import { abrirMundo, actualizar, cambiar, ir, salirDeDnd, useEsDm, useEstado, useMundo, verEstado, volver, type Estado, type Pantalla } from "./estado";
 import { useHistorial } from "./navegador";
+import { Arcade, VerJuegoArcade, nombreDeJuego } from "./pantallas/arcade/Arcade";
 import { Conectar } from "./pantallas/dnd/Conectar";
 import { EditarMundo } from "./pantallas/dnd/EditarMundo";
 import { EditarReunion } from "./pantallas/dnd/EditarReunion";
@@ -46,6 +47,7 @@ function tituloDe(p: Pantalla): string {
     case "miCuenta": return "Mi cuenta";
     case "editarMensaje": return "Avisar al grupo";
     case "errores": return "Registro de errores";
+    case "arcade": return nombreDeJuego(p.juego);
     case "editarMundo": return p.mundo ? "Editar mundo" : "Nuevo mundo";
     case "sumarMundo": return "Entrar a un mundo";
     case "oraculoReglas": return "Oráculo de reglas";
@@ -70,6 +72,7 @@ function contenidoDe(p: Pantalla): ReactNode {
     case "miCuenta": return <MiCuenta />;
     case "editarMensaje": return <EditarMensaje />;
     case "errores": return <Errores />;
+    case "arcade": return <VerJuegoArcade juego={p.juego} />;
     case "editarMundo": return <EditarMundo mundo={p.mundo} />;
     case "sumarMundo": return <SinDnd />;
     case "oraculoReglas": return <Oraculo />;
@@ -89,6 +92,7 @@ const pestanasPiedra: Pestana[] = [
   { nombre: "Juntadas", icono: "calendario", contenido: () => <Juntadas /> },
   { nombre: "Grupo", icono: "grupo", contenido: () => <Grupo /> },
   { nombre: "Juegos", icono: "dado", contenido: () => <Juegos /> },
+  { nombre: "Arcade", icono: "arcade", contenido: () => <Arcade /> },   // su lugar es PESTANA_ARCADE
   { nombre: "D&D", icono: "d20", contenido: () => null }   // abre su propia sección
 ];
 const pestanasDnd = (esDm: boolean): Pestana[] => [
@@ -127,7 +131,7 @@ export function Navegacion() {
   const enLista = enDnd && !mundo;            // eligiendo mundo: ahí no hay pestañas
   const sinPestanas = enDnd && !enMundo;      // también mientras se averigua si puedo entrar al mundo de un aviso
   const titulo = arriba ? tituloDe(arriba) : sinPestanas ? "Mundos" : !enDnd && actual === 0 ? "La Piedra Autista" : pestanas[actual].nombre;
-  const editando = arriba?.tipo.startsWith("editar");
+  const editando = arriba?.tipo.startsWith("editar") || arriba?.tipo === "arcade";   // ahí actualizar no sirve
 
   return (
     <View style={{ flex: 1, paddingLeft: bordes.left, paddingRight: bordes.right }}>
@@ -158,7 +162,7 @@ export function Navegacion() {
         <View style={[e.pestanas, { backgroundColor: p.panel, paddingBottom: bordes.bottom }]} accessibilityRole="tablist">
           {pestanas.map(({ nombre, icono }, i) => (
             <Pressable key={nombre} style={e.pestana} accessibilityRole="tab" accessibilityState={{ selected: i === actual }}
-              onPress={() => enDnd ? cambiar({ pestanaDnd: i }) : i === 3 ? cambiar({ enDnd: true }) : cambiar({ pestana: i })}>
+              onPress={() => enDnd ? cambiar({ pestanaDnd: i }) : i === 4 ? cambiar({ enDnd: true }) : cambiar({ pestana: i })}>
               {/* La clave la dibuja de nuevo al elegirla: si no, Android a veces la deja con las puntas cuadradas */}
               <View key={i === actual ? "elegida" : "no"} style={[e.pastilla, i === actual && { backgroundColor: p.elegido }]}><Icono nombre={icono} color={i === actual ? p.sobreElegido : p.gris} /></View>
               <Texto letra="chico" fuerte color={i === actual ? p.texto : p.gris} numberOfLines={1}>{nombre}</Texto>

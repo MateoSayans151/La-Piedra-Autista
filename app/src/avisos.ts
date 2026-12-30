@@ -3,7 +3,7 @@ import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import PiedraNativo from "../modules/piedra-nativo";
 import { anotarError } from "./errores";
-import { abrirMundo, actualizar, cambiar } from "./estado";
+import { PESTANA_ARCADE, abrirMundo, actualizar, cambiar } from "./estado";
 import { fechaLinda } from "./fechas";
 import { guardarUltimoAviso, iniciar, perfilGuardado, rpc, ultimoAviso } from "./nube";
 import type { Aviso } from "./tipos";
@@ -61,6 +61,7 @@ export function atenderToques(): () => void {
     Notifications.clearLastNotificationResponse();
     if (!id) return;
     if (donde === "dnd") { abrirMundo(mundo ?? null); actualizar(); }   // se actualiza por si recién me suman a ese mundo
+    else if (donde === "arcade") cambiar({ enDnd: false, mundo: null, pestana: PESTANA_ARCADE, pila: [] });
     else cambiar({ enDnd: false, mundo: null, pestana: 0, pila: donde === "mensaje" ? [] : [{ tipo: "juntada", id }] });   // los avisos libres están en la pantalla principal
   };
   const ultima = Notifications.getLastNotificationResponse();
