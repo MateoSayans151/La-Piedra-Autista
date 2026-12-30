@@ -4,6 +4,7 @@ import { Asistencia, Respuestas } from "../../componentes/asistencia";
 import { BotonIcono, BotonTexto, Chico, Subtitulo, Tarjeta, Texto, Vacio } from "../../componentes/basicos";
 import { Segun, useCarga } from "../../componentes/carga";
 import { Confirmar } from "../../componentes/dialogos";
+import { FotosJuntada } from "../../componentes/FotosJuntada";
 import { FilaJuego } from "../../componentes/FilaJuego";
 import { DatosPartido } from "../../componentes/Partido";
 import { VerJuego } from "../../componentes/VerJuego";
@@ -11,6 +12,7 @@ import { Icono } from "../../componentes/iconos";
 import { actualizar, avisar, hacer, ir } from "../../estado";
 import { abrirMapa } from "../../externo";
 import { fechaLinda } from "../../fechas";
+import { momentoDe, useAhora } from "../../momento";
 import { rpc } from "../../nube";
 import { listas, usePaleta } from "../../tema";
 import type { Cosa, Juego, Juntada, TipoCosa } from "../../tipos";
@@ -33,6 +35,7 @@ const tiposDe = (j: Juntada) => j.tipo !== "futbol" ? TIPOS : [...TIPOS.slice(1)
 
 function Detalle({ juntada: j }: { juntada: Juntada }) {
   const p = usePaleta();
+  const cuando = momentoDe(j, useAhora());
   const [viendo, setViendo] = useState<Juego | null>(null);
   const juegos = useCarga<Juego[]>("piedra_juegos_todos").valor ?? [];
   const [cancelar, setCancelar] = useState(false);
@@ -42,10 +45,11 @@ function Detalle({ juntada: j }: { juntada: Juntada }) {
       <View style={{ gap: 4 }}>
         <Texto letra="enorme">{j.titulo}</Texto>
         <Texto fuerte color={p.acento}>{fechaLinda(j.fecha)}</Texto>
-        {j.cancelada && <Texto color={p.mal}>Cancelada</Texto>}
+        {j.cancelada ? <Texto color={p.mal}>Cancelada</Texto> : cuando !== "falta" && <Texto fuerte color={cuando === "en curso" ? p.bien : p.gris}>{cuando === "en curso" ? "En curso" : "Ya fue"}</Texto>}
         {!!j.organiza && <Chico>{`Organiza ${j.organiza}`}</Chico>}
         {!!j.notas && <Texto style={{ marginTop: 6 }}>{j.notas}</Texto>}
       </View>
+      {cuando !== "falta" && <FotosJuntada juntada={j.id} cancelada={j.cancelada} />}
       {!!j.lugar && <Lugar nombre={j.lugar} direccion={j.direccion} mapa={j.partido?.mapa} />}
       {!j.lugar && !!j.partido?.mapa && <Lugar nombre="Cancha" direccion="" mapa={j.partido.mapa} />}
       {j.partido && <DatosPartido juntada={j} partido={j.partido} />}

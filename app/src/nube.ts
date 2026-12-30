@@ -15,12 +15,14 @@ export class ErrorNube extends Error {
   readonly sinDnd: boolean;
   readonly sinInvitacion: boolean;
   readonly codigo: number;
-  constructor(mensaje: string, extra: { sinSesion?: boolean; sinDnd?: boolean; sinInvitacion?: boolean; codigo?: number; esperado?: boolean } = {}) {
+  readonly pista: string;   // lo que agrega el servidor para que la app sepa qué hacer
+  constructor(mensaje: string, extra: { sinSesion?: boolean; sinDnd?: boolean; sinInvitacion?: boolean; codigo?: number; esperado?: boolean; pista?: string } = {}) {
     super(mensaje);
     this.sinSesion = extra.sinSesion ?? false;
     this.sinDnd = extra.sinDnd ?? false;
     this.sinInvitacion = extra.sinInvitacion ?? false;
     this.codigo = extra.codigo ?? 0;
+    this.pista = extra.pista ?? "";
     this.esperado = extra.esperado ?? false;
   }
 }
@@ -118,8 +120,8 @@ export async function pedir(ruta: string, cuerpo: Args, token: string | null, es
   if (e.error_code === "anonymous_provider_disabled") throw new ErrorNube("Falta activar «Allow anonymous sign-ins» en Supabase.");
   if (e.code === "PGRST202") throw new ErrorNube("Falta actualizar la base de datos: hay que correr en Supabase los archivos .sql que falten.", { codigo: r.status });
   throw new ErrorNube(e.message || e.msg || `El servidor respondió con un error (${r.status}).`, {
-    sinSesion: e.hint === "sin_grupo" || r.status === 401, sinDnd: e.hint === "sin_sesion", sinInvitacion: e.hint === "sin_invitacion", codigo: r.status,
-    esperado: e.code === "P0001" || e.hint === "sin_grupo" || e.hint === "sin_sesion"   // P0001 = "raise exception" de nuestro SQL
+    sinSesion: e.hint === "sin_grupo" || r.status === 401, sinDnd: e.hint === "sin_sesion", sinInvitacion: e.hint === "sin_invitacion", codigo: r.status, pista: e.hint ?? "",
+    esperado: e.code === "P0001" || e.code === "anotado" || e.hint === "sin_grupo" || e.hint === "sin_sesion"   // P0001 = "raise exception" de nuestro SQL; "anotado" = ya quedó en el registro
   });
 }
 

@@ -5,6 +5,8 @@ import { Marco, type Pestana } from "../../navegacion";
 import { Arcade, VerJuegoArcade, nombreDeJuego } from "../../pantallas/arcade/Arcade";
 import { Lobo } from "../../pantallas/lobo";
 import { Errores } from "../../pantallas/Errores";
+import { Album } from "../../pantallas/piedra/Album";
+import { Albumes } from "../../pantallas/piedra/Albumes";
 import { EditarCasa } from "../../pantallas/piedra/EditarCasa";
 import { EditarIntegrante } from "../../pantallas/piedra/EditarIntegrante";
 import { EditarJuego } from "../../pantallas/piedra/EditarJuego";
@@ -14,6 +16,7 @@ import { Grupo } from "../../pantallas/piedra/Grupo";
 import { Juegos } from "../../pantallas/piedra/Juegos";
 import { Juntadas } from "../../pantallas/piedra/Juntadas";
 import { MiCuenta } from "../../pantallas/piedra/MiCuenta";
+import { VerFoto } from "../../pantallas/piedra/VerFoto";
 import { VerIntegrante } from "../../pantallas/piedra/VerIntegrante";
 import { VerJuntada } from "../../pantallas/piedra/VerJuntada";
 
@@ -22,6 +25,9 @@ function tituloDe(p: Pantalla): string | undefined {
   switch (p.tipo) {
     case "juntada": return "Juntada";
     case "editarJuntada": return p.juntada ? "Editar juntada" : "Nueva juntada";
+    case "album": return "Fotos";
+    case "foto": return "Foto";
+    case "albumes": return "Álbumes";
     case "editarCasa": return p.casa ? "Editar casa" : "Nueva casa";
     case "editarJuego": return p.juego ? "Editar juego" : "Nuevo juego";
     case "integrante": return "Integrante";
@@ -38,6 +44,9 @@ function contenidoDe(p: Pantalla): ReactNode {
   switch (p.tipo) {
     case "juntada": return <VerJuntada id={p.id} />;
     case "editarJuntada": return <EditarJuntada juntada={p.juntada} />;
+    case "album": return <Album juntada={p.juntada} />;
+    case "foto": return <VerFoto juntada={p.juntada} id={p.id} />;
+    case "albumes": return <Albumes />;
     case "editarCasa": return <EditarCasa casa={p.casa} />;
     case "editarJuego": return <EditarJuego juego={p.juego} />;
     case "integrante": return <VerIntegrante id={p.id} />;

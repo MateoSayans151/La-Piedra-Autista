@@ -10,6 +10,9 @@ export type Pantalla =
   // La Piedra
   | { tipo: "juntada"; id: string }
   | { tipo: "editarJuntada"; juntada: Juntada | null }
+  | { tipo: "album"; juntada: string }       // las fotos de una juntada
+  | { tipo: "foto"; juntada: string; id: string }
+  | { tipo: "albumes" }
   | { tipo: "editarCasa"; casa: Casa | null }
   | { tipo: "editarJuego"; juego: Juego | null }
   | { tipo: "integrante"; id: string }

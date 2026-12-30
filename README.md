@@ -60,3 +60,12 @@ Juego del Arcade para 5 a 18 personas, cada una con su celular. Un integrante cr
 
 - La base es `supabase/9-lobo.sql`: necesita los archivos 1 a 6 y se puede repetir. Todo lo secreto se guarda y se resuelve ahí. `lobo_ver` arma lo que recibe cada celular: antes de agregarle algo, pensar quién lo puede saber.
 - En la app, la conexión y las reglas escritas están en `app/src/lobo/`, y las pantallas en `app/src/pantallas/lobo/`. De noche la pantalla tiene que ser igual para todos los roles: lo propio de cada uno va solo en la carta, que se ve manteniendo apretado.
+
+## Fotos de las juntadas
+
+Desde que empieza, una juntada figura «En curso» durante 8 horas (`app/src/momento.ts`) y se le pueden subir fotos, también después. Las fotos quedan en el Google Drive de quien administra, en «La Piedra Autista», con una carpeta por juntada. Nunca se comparten: se ven solo desde la app.
+
+- La base es `supabase/10-fotos.sql`: necesita los archivos 1 a 6 y se puede repetir. Guarda quién subió cada foto y una miniatura, no la foto entera.
+- La función `supabase/functions/piedra-fotos` le pregunta a la base si la persona puede, y recién entonces habla con Google. Usa dos secretos de Supabase: `FOTOS_SCRIPT_URL` y `FOTOS_SCRIPT_CLAVE`. Va con «Verify JWT» apagado.
+- `google-drive/Fotos.gs` es el programa que corre en Google. Los pasos para instalarlo están al principio del archivo.
+- En la app, la subida está en `app/src/fotos/`. Cada foto se achica en el celular, sin la ubicación, y lleva un id propio: repetir el envío no la duplica.

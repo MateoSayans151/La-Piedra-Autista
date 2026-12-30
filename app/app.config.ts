@@ -18,7 +18,7 @@ const APPS = {
 const esDragones = process.env.KRABOR_APP === "dragones";
 const app = esDragones ? APPS.dragones : APPS.piedra;
 
-// Las fotos son de los juegos: Dragones no las usa, así que tampoco pide permiso para eso
+// Las fotos son de los juegos y las juntadas: Dragones no las usa, así que tampoco pide permiso para eso
 const FOTOS = ["CAMERA", "READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"].map(p => `android.permission.${p}`);
 
 const config: ExpoConfig = {
@@ -44,7 +44,7 @@ const config: ExpoConfig = {
   plugins: [
     ["expo-build-properties", { android: { minSdkVersion: 26, enableMinifyInReleaseBuilds: true, enableShrinkResourcesInReleaseBuilds: true } }],
     ["expo-notifications", { icon: `${app.recursos}/icono-aviso.png`, color: app.acento }],
-    ...(esDragones ? [] : [["expo-image-picker", { photosPermission: "Para poner la foto de un juego.", cameraPermission: "Para sacarle una foto a un juego.", microphonePermission: false }] as [string, object]]),
+    ...(esDragones ? [] : [["expo-image-picker", { photosPermission: "Para poner la foto de un juego o subir las de una juntada.", cameraPermission: "Para sacar fotos de un juego o de una juntada.", microphonePermission: false }] as [string, object]]),
     "expo-background-task",
     "@react-native-community/datetimepicker",
     ["./plugins/arranque.js", { oscura: app.oscura }],
