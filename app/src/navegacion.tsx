@@ -20,6 +20,7 @@ import { SinDnd } from "./pantallas/dnd/SinDnd";
 import { VerEntrada } from "./pantallas/dnd/VerEntrada";
 import { VerGrupo } from "./pantallas/dnd/VerGrupo";
 import { Reglamento, Wiki } from "./pantallas/dnd/Wiki";
+import { Lobo } from "./pantallas/lobo";
 import { EditarCasa } from "./pantallas/piedra/EditarCasa";
 import { EditarIntegrante } from "./pantallas/piedra/EditarIntegrante";
 import { EditarJuego } from "./pantallas/piedra/EditarJuego";
@@ -46,6 +47,7 @@ function tituloDe(p: Pantalla): string {
     case "miCuenta": return "Mi cuenta";
     case "editarMensaje": return "Avisar al grupo";
     case "errores": return "Registro de errores";
+    case "lobo": return "Hombre Lobo";
     case "editarMundo": return p.mundo ? "Editar mundo" : "Nuevo mundo";
     case "sumarMundo": return "Entrar a un mundo";
     case "oraculoReglas": return "Oráculo de reglas";
@@ -70,6 +72,7 @@ function contenidoDe(p: Pantalla): ReactNode {
     case "miCuenta": return <MiCuenta />;
     case "editarMensaje": return <EditarMensaje />;
     case "errores": return <Errores />;
+    case "lobo": return <Lobo />;
     case "editarMundo": return <EditarMundo mundo={p.mundo} />;
     case "sumarMundo": return <SinDnd />;
     case "oraculoReglas": return <Oraculo />;
@@ -131,7 +134,8 @@ export function Navegacion() {
 
   return (
     <View style={{ flex: 1, paddingLeft: bordes.left, paddingRight: bordes.right }}>
-      <View style={[e.barra, { backgroundColor: p.barra, paddingTop: bordes.top + 4 }]}>
+      {/* Hombre Lobo ocupa toda la pantalla, con su propia barra */}
+      <View style={[e.barra, { backgroundColor: p.barra, paddingTop: bordes.top + 4 }, arriba?.tipo === "lobo" && { display: "none" }]}>
         {arriba ? <BotonIcono icono="atras" nombre="Volver" alTocar={volver} /> : enDnd && <BotonIcono icono="atras" nombre={enLista ? "Volver a La Piedra" : "Volver a los mundos"} alTocar={enLista ? salirDeDnd : () => abrirMundo(null)} />}
         <View style={{ flex: 1, marginHorizontal: arriba || enDnd ? 4 : 12 }}>
           <Texto letra="titulo" numberOfLines={1}>{titulo}</Texto>

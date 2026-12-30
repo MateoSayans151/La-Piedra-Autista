@@ -9,8 +9,11 @@ import { anotarError, vigilarErrores } from "./src/errores";
 import { actualizar, cambiar, fallo, guardarYo, useEstado } from "./src/estado";
 import { Navegacion } from "./src/navegacion";
 import { enSafariDeIphone, useMarco } from "./src/navegador";
+import { useEnlaceLobo } from "./src/lobo/telefono";
+import { paletaLobo } from "./src/lobo/tema";
 import { ErrorNube, iniciar, perfilGuardado, rpc } from "./src/nube";
 import { Instalar } from "./src/pantallas/Instalar";
+import { EnlaceLobo } from "./src/pantallas/lobo";
 import { Unirse } from "./src/pantallas/Unirse";
 import { ContextoPaleta, paletas } from "./src/tema";
 import type { Perfil } from "./src/tipos";
@@ -22,7 +25,9 @@ export default function App() {
   const [sinInstalar, setSinInstalar] = useState(false);   // en iPhone, eligió seguir en el navegador
   const adentro = useEstado(e => e.yo !== null);
   const enDnd = useEstado(e => e.enDnd);
-  const paleta = adentro && enDnd ? paletas.dnd : paletas.piedra;
+  const enLobo = useEstado(e => e.pila.at(-1)?.tipo === "lobo");
+  const salaLobo = useEnlaceLobo();   // abrieron el enlace de una sala: va directo al juego, sin pasar por el grupo
+  const paleta = salaLobo || (adentro && enLobo) ? paletaLobo : adentro && enDnd ? paletas.dnd : paletas.piedra;
   useMarco(paleta);
 
   useEffect(() => {
@@ -35,10 +40,10 @@ export default function App() {
         <StatusBar style={paleta.oscura ? "light" : "dark"} />
         <View style={[{ flex: 1, backgroundColor: paleta.fondo }, Platform.OS === "web" && { width: "100%", maxWidth: 520, alignSelf: "center" }]}>
           <AtajaErrores>
-            {lista && (adentro ? <Adentro /> : enSafariDeIphone && !sinInstalar ? <Instalar seguir={() => setSinInstalar(true)} /> : <Unirse />)}
+            {lista && (salaLobo ? <EnlaceLobo codigo={salaLobo} /> : adentro ? <Adentro /> : enSafariDeIphone && !sinInstalar ? <Instalar seguir={() => setSinInstalar(true)} /> : <Unirse />)}
           </AtajaErrores>
         </View>
-        <AtajaErrores callado><Entrada /></AtajaErrores>
+        {!salaLobo && <AtajaErrores callado><Entrada /></AtajaErrores>}
       </ContextoPaleta.Provider>
     </SafeAreaProvider>
   );

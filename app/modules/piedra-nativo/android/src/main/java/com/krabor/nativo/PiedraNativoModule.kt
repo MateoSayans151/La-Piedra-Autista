@@ -11,11 +11,12 @@ import android.net.Uri
 import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.WindowManager
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-/** Lo poco que React Native no trae: la sesión de la versión anterior (en Kotlin), el permiso de batería y copiar un texto. */
+/** Lo poco que React Native no trae: la sesión de la versión anterior (en Kotlin), el permiso de batería, copiar un texto y dejar la pantalla encendida. */
 class PiedraNativoModule : Module() {
     private val c: Context get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
     private val viejas get() = c.getSharedPreferences("krabor", Context.MODE_PRIVATE)
@@ -42,6 +43,14 @@ class PiedraNativoModule : Module() {
         Function("bateriaFrenada") { !c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName) }
 
         Function("pedirBateria") { pedirBateria() }
+
+        /** Que la pantalla no se apague mientras se juega. */
+        Function("pantallaEncendida") { encendida: Boolean ->
+            val desde = appContext.currentActivity
+            desde?.runOnUiThread {
+                if (encendida) desde.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else desde.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
 
         /** Marcado como privado: Android no muestra en pantalla lo que se copió. */
         Function("copiar") { texto: String ->

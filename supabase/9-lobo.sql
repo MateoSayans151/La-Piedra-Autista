@@ -103,7 +103,7 @@ end $$;
 /* El reparto sugerido según cuántos son. Lo que falta para completar son aldeanos. */
 create or replace function public.lobo_reparto(p_cuantos int) returns jsonb
 language sql immutable set search_path = pg_catalog as $$
-  select jsonb_build_object('lobo', case when p_cuantos < 7 then 1 when p_cuantos < 11 then 2 when p_cuantos < 15 then 3 else 4 end,
+  select jsonb_build_object('lobo', case when p_cuantos < 8 then 1 when p_cuantos < 12 then 2 when p_cuantos < 16 then 3 else 4 end,
     'vidente', 1, 'medico', 1, 'cazador', (p_cuantos >= 8)::int, 'bruja', (p_cuantos >= 10)::int, 'bufon', (p_cuantos >= 13)::int)
 $$;
 

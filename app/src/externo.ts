@@ -27,7 +27,7 @@ export async function abrirMapa(direccion: string) {
 }
 
 /** Abre el menú de compartir del celular. Si el navegador no lo tiene o no lo deja abrir, muestra el texto para copiarlo. */
-async function compartir(texto: string, titulo: string) {
+export async function compartir(texto: string, titulo: string) {
   if (Platform.OS !== "web") { await Share.share({ message: texto }, { dialogTitle: titulo }); return; }
   try { await navigator.share({ text: texto }); }
   catch (e) { if (!(e instanceof Error && e.name === "AbortError")) cambiar({ paraCopiar: texto }); }   // AbortError: se arrepintió

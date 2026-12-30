@@ -15,6 +15,7 @@ export type Pantalla =
   | { tipo: "miCuenta" }
   | { tipo: "editarMensaje" }                 // escribirle un aviso al grupo
   | { tipo: "errores" }
+  | { tipo: "lobo" }                          // Hombre Lobo, del Arcade
   // Dungeons & Dragons: para cualquier mundo
   | { tipo: "editarMundo"; mundo: Mundo | null }
   | { tipo: "sumarMundo" }                    // entrar a otro mundo con un código
