@@ -5,6 +5,7 @@ import { Segun, useCarga } from "../../componentes/carga";
 import { ir } from "../../estado";
 import { usePaleta } from "../../tema";
 import type { Campeon, InicioArcade, JuegoArcade, PuestoGeneral } from "../../tipos/arcade";
+import { TarjetaLobo } from "../lobo";
 import { Apilar } from "./Apilar";
 import { Dibujo, JUEGOS, ORDEN } from "./juegos";
 import { COLORES, Piedra } from "./piedras";
@@ -36,7 +37,7 @@ export function Arcade() {
     <Segun carga={carga} vacio="No se pudo abrir el Arcade.">
       {a => (
         <ScrollView contentContainerStyle={e.pantalla}>
-          {/* Lugar para una tarjeta destacada de todo el ancho (el Werewolf): va acá, arriba de los juegos. */}
+          <TarjetaLobo />
           <View style={e.juegos}>{ORDEN.map(j => <TarjetaJuego key={j} juego={j} datos={a} />)}</View>
           <General datos={a} />
           <Campeones lista={a.campeones} />

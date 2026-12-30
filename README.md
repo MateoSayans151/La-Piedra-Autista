@@ -49,3 +49,14 @@ Para crear el de Dragones:
 6. Volvé a armar `Dragones.apk`, para que los códigos que se mandan desde Android lleven el enlace, y publicá.
 
 Mientras la dirección esté vacía todo anda igual: Dragones comparte solo el código, y `publicar` avisa que falta.
+
+## Arcade
+
+La base es `supabase/8-arcade.sql`: necesita los archivos 1 a 6 y se puede repetir. Trae las preguntas de la trivia. Cada juego está en `app/src/pantallas/arcade/`.
+
+## Hombre Lobo
+
+Juego del Arcade para 5 a 18 personas, cada una con su celular. Un integrante crea la sala y comparte un enlace (`…/#lobo=código`): los amigos que no son del grupo entran desde el navegador con un apodo, sin registrarse.
+
+- La base es `supabase/9-lobo.sql`: necesita los archivos 1 a 6 y se puede repetir. Todo lo secreto se guarda y se resuelve ahí. `lobo_ver` arma lo que recibe cada celular: antes de agregarle algo, pensar quién lo puede saber.
+- En la app, la conexión y las reglas escritas están en `app/src/lobo/`, y las pantallas en `app/src/pantallas/lobo/`. De noche la pantalla tiene que ser igual para todos los roles: lo propio de cada uno va solo en la carta, que se ve manteniendo apretado.

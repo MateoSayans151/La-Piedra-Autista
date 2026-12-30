@@ -31,8 +31,8 @@ export function Armazon({ paleta = APP.paleta, entrada, children }: { paleta?: P
   );
 }
 
-/** Lee lo guardado y elige qué mostrar: `adentro` o, a quien todavía no entró, `afuera` (en iPhone, antes, cómo instalarla). */
-export function Puerta({ adentro, afuera }: { adentro: ReactNode; afuera: ReactNode }) {
+/** Lee lo guardado y elige qué mostrar: `adentro` o, a quien todavía no entró, `afuera` (en iPhone, antes, cómo instalarla). `directo` va en lugar de todo eso. */
+export function Puerta({ adentro, afuera, directo }: { adentro: ReactNode; afuera: ReactNode; directo?: ReactNode }) {
   const [lista, setLista] = useState(false);   // ya se leyó lo guardado en el celular
   const [sinInstalar, setSinInstalar] = useState(false);   // en iPhone, eligió seguir en el navegador
   const entro = useEstado(e => e.yo !== null);
@@ -40,6 +40,7 @@ export function Puerta({ adentro, afuera }: { adentro: ReactNode; afuera: ReactN
     iniciar().then(() => cambiar({ yo: perfilGuardado() })).catch(e => anotarError("abrir", e)).finally(() => setLista(true));
   }, []);
   if (!lista) return null;
+  if (directo) return directo;   // también espera a lo guardado: si no, alguien del grupo entraría como invitado
   if (entro) return <Adentro>{adentro}</Adentro>;
   return enSafariDeIphone && !sinInstalar ? <Instalar seguir={() => setSinInstalar(true)} /> : afuera;
 }

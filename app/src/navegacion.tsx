@@ -47,7 +47,8 @@ export function Marco({ titulo, detalle, volverA, boton, pestanas, sinPestanas, 
 
   return (
     <View style={{ flex: 1, paddingLeft: bordes.left, paddingRight: bordes.right }}>
-      <View style={[e.barra, { backgroundColor: p.barra, paddingTop: bordes.top + 4 }]}>
+      {/* Hombre Lobo ocupa toda la pantalla, con su propia barra */}
+      <View style={[e.barra, { backgroundColor: p.barra, paddingTop: bordes.top + 4 }, arriba?.tipo === "lobo" && { display: "none" }]}>
         {izquierda && <BotonIcono {...izquierda} />}
         <View style={{ flex: 1, marginHorizontal: izquierda ? 4 : 12 }}>
           <Texto letra="titulo" numberOfLines={1}>{(arriba ? tituloDe(arriba) : titulo) ?? ""}</Texto>

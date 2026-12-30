@@ -100,7 +100,7 @@ export async function olvidar() {
 
 type Args = Record<string, unknown>;
 
-async function pedir(ruta: string, cuerpo: Args, token: string | null, espera = 20000): Promise<string> {
+export async function pedir(ruta: string, cuerpo: Args, token: string | null, espera = 20000): Promise<string> {
   const corte = new AbortController();
   const reloj = setTimeout(() => corte.abort(), espera);
   let r: Response, texto: string;

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ir, useEstado, type Pantalla } from "../../estado";
 import { Marco, type Pestana } from "../../navegacion";
 import { Arcade, VerJuegoArcade, nombreDeJuego } from "../../pantallas/arcade/Arcade";
+import { Lobo } from "../../pantallas/lobo";
 import { Errores } from "../../pantallas/Errores";
 import { EditarCasa } from "../../pantallas/piedra/EditarCasa";
 import { EditarIntegrante } from "../../pantallas/piedra/EditarIntegrante";
@@ -29,6 +30,7 @@ function tituloDe(p: Pantalla): string | undefined {
     case "editarMensaje": return "Avisar al grupo";
     case "errores": return "Registro de errores";
     case "arcade": return nombreDeJuego(p.juego);
+    case "lobo": return "Hombre Lobo";
   }
 }
 
@@ -44,6 +46,7 @@ function contenidoDe(p: Pantalla): ReactNode {
     case "editarMensaje": return <EditarMensaje />;
     case "errores": return <Errores />;
     case "arcade": return <VerJuegoArcade juego={p.juego} />;
+    case "lobo": return <Lobo />;
   }
 }
 

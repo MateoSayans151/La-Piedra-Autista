@@ -19,6 +19,7 @@ export type Pantalla =
   | { tipo: "miCuenta" }
   | { tipo: "errores" }
   | { tipo: "arcade"; juego: JuegoArcade }
+  | { tipo: "lobo" }                          // Hombre Lobo, del Arcade
   // Dragones: para cualquier mundo
   | { tipo: "editarMundo"; mundo: Mundo | null }
   | { tipo: "sumarMundo" }                    // entrar a otro mundo con un código

@@ -7,6 +7,7 @@ type PiedraNativo = {
   bateriaFrenada(): boolean;
   pedirBateria(): void;
   copiar(texto: string): void;
+  pantallaEncendida?(encendida: boolean): void;
 };
 
 export default requireNativeModule<PiedraNativo>("PiedraNativo");
