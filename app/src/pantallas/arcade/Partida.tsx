@@ -129,12 +129,21 @@ export function Partida({ juego, children }: { juego: JuegoPartida; children: (m
       {fase === "fin" && final && (
         <Panel>
           <Resumen juego={juego} final={final} />
-          <Boton ancho texto="Jugar de nuevo" alTocar={() => void empezar(final.como === "practica")} />
-          <BotonBorde ancho texto="Volver al Arcade" alTocar={volver} />
+          <TrasUnMomento>
+            <Boton ancho texto="Jugar de nuevo" alTocar={() => void empezar(final.como === "practica")} />
+            <BotonBorde ancho texto="Volver al Arcade" alTocar={volver} />
+          </TrasUnMomento>
         </Panel>
       )}
     </View>
   );
+}
+
+/** Botones que al principio no responden: quien venía tocando rápido y perdió saldría sin ver cuánto hizo. */
+function TrasUnMomento({ children }: { children: ReactNode }) {
+  const [listo, setListo] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setListo(true), 700); return () => clearTimeout(t); }, []);
+  return <View style={{ gap: 12, opacity: listo ? 1 : 0.5 }} pointerEvents={listo ? "auto" : "none"}>{children}</View>;
 }
 
 /** Lo primero que se ve de un juego: qué hay que hacer y cómo va la semana. */
