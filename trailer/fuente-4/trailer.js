@@ -1,4 +1,4 @@
-// Tráiler de La Piedra 4 y Dragones: todo se dibuja en función del tiempo t (segundos). 120 pulsos por minuto: un pulso = 0,5 s.
+// Tráiler de La Piedra Autista y Dragones: todo se dibuja en función del tiempo t (segundos). 120 pulsos por minuto: un pulso = 0,5 s.
 const W = 1080, H = 1920, DUR = 50, cv = document.createElement('canvas'); cv.width = W; cv.height = H; document.body.append(cv);
 const c = cv.getContext('2d', { alpha: false });
 const AM = '#FFC91F', NE = '#1E1B12', ARENA = '#FFF3CC', ARENA2 = '#FBE7A8', NOCHE = '#12151C', PANEL = '#1C212B', BRILLO = '#262D3A', AMBAR = '#E3A857', HUESO = '#ECE7DC', LOBO = '#0F1328', CIELO = '#1B2050', VERDE = '#2B6E33';
@@ -70,7 +70,7 @@ function apertura(t) {
   if (t >= 2.5 && t < 3.4) for (let i = 0; i < 16; i++) { const v = t - 2.5, an = -Math.PI * (i + .5) / 16, d = 700 + (i * 53 % 7) * 120; con(() => { c.globalAlpha = 1 - v / .9; c.fillStyle = i % 2 ? NE : '#C98F00'; c.translate(540 + Math.cos(an) * d * v, 920 + Math.sin(an) * d * v + 1300 * v * v); c.rotate(v * 9 + i); c.fillRect(-13, -13, 26, 26); }); }
   if (t < 2.95) { const f = p(t, 2.7, .25); con(() => { c.globalAlpha = 1 - f; c.translate(0, -f * 120); c.fillStyle = NE; letra('Che, grupo:', 130); c.fillText('Che, grupo:', 80, 290); }); titulo(['', 'hay novedades.'], t, 1, 2.95, NE, { tam: 118, y: 175 }); }
   const pal = (tx, t0, y, tam) => { const k = p(t, t0, .2); if (k <= 0) return; con(() => { c.translate(540, y - s * 900); const e = mix(1.8, 1, sal(k)); c.scale(e, e); c.globalAlpha = cl(k * 3); centrado(tx, 0, 0, tam, NE); }); };
-  pal('LA PIEDRA', 3, 390, 178); pal('4', 3.5, 760, 400);
+  pal('LA PIEDRA', 3, 430, 178); pal('AUTISTA', 3.5, 660, 226);
 }
 
 /* ---------- 2. La juntada y las fotos (5 a 14) ---------- */
