@@ -11,7 +11,7 @@ const APPS = {
     recursos: "./recursos", fondo: "#FFC91F", acento: "#7A5700", oscura: false
   },
   dragones: {
-    name: "Dragones", slug: "dragones", version: "1.0.0", versionCode: 1, package: "com.krabor.dragones",
+    name: "Dragones", slug: "dragones", version: "1.0.1", versionCode: 2, package: "com.krabor.dragones",
     recursos: "./recursos-dragones", fondo: "#12151C", acento: "#E3A857", oscura: true
   }
 };

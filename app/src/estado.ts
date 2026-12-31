@@ -35,6 +35,7 @@ export type Pantalla =
   | { tipo: "grupo"; seccion: SeccionWiki; grupo: string }
   | { tipo: "editarReunion"; reunion: Reunion | null }
   | { tipo: "mesa" }
+  | { tipo: "invitar" }                       // el DM manda las invitaciones
   | { tipo: "conectar" };
 
 /** Estado de la app mientras está abierta. */

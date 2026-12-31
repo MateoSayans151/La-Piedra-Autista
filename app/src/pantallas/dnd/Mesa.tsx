@@ -10,7 +10,7 @@ import { listas, usePaleta } from "../../tema";
 import type { MiMundo, Miembro, Mundo } from "../../tipos";
 import { compartirAcceso } from "./compartir";
 
-const nombreDe = (m: Miembro) => m.apodo ?? m.nombre;
+export const nombreDe = (m: Miembro) => m.apodo ?? m.nombre;
 /** Usuarios de Foundry que todavía no son de nadie. A los sumados a mano se los ve siempre, aunque no hayan entrado. */
 const libre = (m: Miembro) => !m.manual && !m.celulares && !m.soy_yo;
 
@@ -66,7 +66,7 @@ const mandarCodigo = (m: Miembro, mundo: MiMundo) => void hacer("mandar código"
 });
 
 /** Suma a alguien por su nombre y ya le manda el código. */
-function Sumar({ mundo, alCerrar }: { mundo: MiMundo; alCerrar: () => void }) {
+export function Sumar({ mundo, alCerrar }: { mundo: MiMundo; alCerrar: () => void }) {
   const [nombre, setNombre] = useState("");
   const [dirige, setDirige] = useState(false);
   const [ocupado, setOcupado] = useState(false);

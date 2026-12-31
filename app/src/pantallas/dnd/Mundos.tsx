@@ -67,6 +67,7 @@ function TarjetaMundo({ mundo: m }: { mundo: Mundo }) {
           </View>
         ) : <Chico>{m.archivado ? "Archivado" : "Sin próxima reunión"}</Chico>}
       </View>
+      {m.es_dm && !m.archivado && <BotonBorde texto="Invitar jugadores" alTocar={() => { abrirMundo(m.id); ir({ tipo: "invitar" }); }} />}
     </Tarjeta>
   );
 }

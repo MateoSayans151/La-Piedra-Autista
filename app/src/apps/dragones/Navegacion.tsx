@@ -8,6 +8,7 @@ import { EditarMundo } from "../../pantallas/dnd/EditarMundo";
 import { EditarReunion } from "../../pantallas/dnd/EditarReunion";
 import { Entrar } from "../../pantallas/dnd/Entrar";
 import { Fichas, VerFicha } from "../../pantallas/dnd/Fichas";
+import { Invitar } from "../../pantallas/dnd/Invitar";
 import { Mesa } from "../../pantallas/dnd/Mesa";
 import { MiCuenta, MiNombre } from "../../pantallas/dnd/MiCuenta";
 import { Mundos } from "../../pantallas/dnd/Mundos";
@@ -33,6 +34,7 @@ function tituloDe(p: Pantalla): string | undefined {
     case "grupo": return p.grupo;
     case "editarReunion": return p.reunion ? "Editar reunión" : "Nueva reunión";
     case "mesa": return "Mesa";
+    case "invitar": return "Invitar jugadores";
     case "conectar": return "Conectar con Foundry";
   }
 }
@@ -51,6 +53,7 @@ function contenidoDe(p: Pantalla): ReactNode {
     case "grupo": return <VerGrupo seccion={p.seccion} grupo={p.grupo} />;
     case "editarReunion": return <EditarReunion reunion={p.reunion} />;
     case "mesa": return <Mesa />;
+    case "invitar": return <Invitar />;
     case "conectar": return <Conectar />;
   }
 }
