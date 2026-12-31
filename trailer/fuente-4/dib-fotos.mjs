@@ -1,0 +1,3 @@
+import p from 'puppeteer-core'; import fs from 'fs'; const b = await p.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true }); const g = await b.newPage(); g.on('pageerror', e => console.log(e.message)); await g.setContent('<body></body>'); await g.addScriptTag({ content: fs.readFileSync('dib-fotos.js', 'utf8') });
+const r = []; for (let i = 0; i < 6; i++) { const d = await g.evaluate(i => una(i), i); r.push(d); fs.writeFileSync(`foto${i}.jpg`, Buffer.from(d.split(',')[1], 'base64')); }
+const h = await b.newPage(); await h.setViewport({ width: 1560, height: 800 }); await h.setContent(r.map(x => `<img width=500 src="${x}">`).join(' ')); await h.screenshot({ path: 'h-fotos.png' }); await b.close();
