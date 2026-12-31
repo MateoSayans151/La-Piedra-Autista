@@ -11,7 +11,7 @@ import { APP } from "@app/datos";
  */
 const DIRECCIONES = {
   piedra: "https://la-piedra-autista.vercel.app",
-  dragones: ""
+  dragones: "https://la-piedra-autista-dragones-web.vercel.app"
 };
 export const DIRECCION_WEB: string = DIRECCIONES[APP.clave];
 

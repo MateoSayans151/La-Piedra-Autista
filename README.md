@@ -45,10 +45,9 @@ Para crear el de Dragones:
 2. En **Project Name** poné el nombre que quieras: con eso se arma la dirección.
 3. En **Root Directory** tocá **Edit**, elegí `Dragones-web` y confirmá.
 4. **Framework Preset:** Other. Lo demás queda como está. Tocá **Deploy**.
-5. Copiá la dirección que te da en `app/src/configuracion.ts`, en `dragones: ""`, sin barra al final.
+5. La dirección que te da va en `app/src/configuracion.ts`, en `dragones`, sin barra al final. Hoy es https://la-piedra-autista-dragones-web.vercel.app.
 6. Volvé a armar `Dragones.apk`, para que los códigos que se mandan desde Android lleven el enlace, y publicá.
 
-Mientras la dirección esté vacía todo anda igual: Dragones comparte solo el código, y `publicar` avisa que falta.
 
 ## Arcade
 
